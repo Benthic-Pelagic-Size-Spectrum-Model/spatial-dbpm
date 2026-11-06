@@ -613,6 +613,7 @@ SEXP SizeSpectrum(SEXP run_params_r, SEXP grid_params_r, SEXP plankton_params_r,
     int *run_params = INTEGER(run_params_r);
     int *flags_params = INTEGER(flags_params_r);
     int *output_params = INTEGER(output_params_r);
+    int *land_mask = INTEGER(land_mask_r);
     double *grid_params = REAL(grid_params_r);
     double *pla_params = REAL(plankton_params_r);
     double *pel_params = REAL(pelagic_params_r);
