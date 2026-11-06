@@ -506,6 +506,12 @@ double y_start(double, double);
 static int horizontal_face_valid(GRID *, int, int); // Identifies faces that are open for fluxes (both water cells)
 static int vertical_face_valid(GRID *, int, int); // " "
 
+// Helper function that checks if two neighbouring (vertical) cells are both water
+// and would therefore accept movement fluxes across their boundary
+static int vertical_face_valid(GRID *grid, int x_idx, int y_idx) {
+    return (!is_land(grid, x_idx, y_idx) && !is_land(grid, x_idx, y_idx + 1))
+}
+
 /*Memory Management Functions*/
 void free_mem(RUN *, GRID *, COMMUNITY *, MATRIX *, MATRIX *, MATRIX *, MATRIX *, double **,
               double **);                      // Frees all allocated memory
