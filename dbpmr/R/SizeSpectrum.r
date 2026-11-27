@@ -50,7 +50,7 @@
         #detritus.in is an object of class detritus.params (2 strings and 1 float)
 
         if (!write.files & !memory.return) {
-            error(
+            stop(
                 "Either `write.files` or `memory.return` must be true to enable model outputs."
             )
         }
