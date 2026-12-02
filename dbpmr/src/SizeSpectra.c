@@ -440,6 +440,7 @@ void print_benthic(BENTHIC *, FILE *);
 void print_detritus(DETRITUS *, FILE *);
 
 void print_mass_header(GRID *, FILE *);
+void fprint_cell(FILE *, int , double , const char *);
 void print_timestep_plankton(GRID *, PLANKTON *, int);
 void print_timestep_pelagic(RUN *, GRID *, PELAGIC *, int);
 void print_timestep_benthic(GRID *, BENTHIC *, int);
@@ -3158,6 +3159,13 @@ void print_detritus_header(FILE *fptr)
     fprintf(fptr, "\n");
 }
 
+void fprint_cell(FILE *f, int land, double val, const char *tail)
+{
+    if (land) fputs("NA", f); // if the cell is land print NA
+    else fprintf(f, "%.16f", val); // else print the val (would be 0 for land cells)
+    fputs(tail, f); // print the tailing character (, or \n)
+}
+
 void print_timestep_plankton(GRID *grid, PLANKTON *plankton, int time)
 /*Outputs timestep values*/
 {
@@ -3174,13 +3182,16 @@ void print_timestep_plankton(GRID *grid, PLANKTON *plankton, int time)
     {
         for (y_idx = 0; y_idx < n_y; y_idx += (int)rint(grid->youtstep / grid->ystep))
         {
+            int land = is_land(grid, x_idx, y_idx);
             fprintf(plankton->fptr_r, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
                     grid->y_values[y_idx]);
             for (sc_idx = 0; sc_idx < (n_m - 1); sc_idx += (int)rint(grid->moutstep / grid->mstep))
             {
-                fprintf(plankton->fptr_r, "%.16f,", plankton->u_values[sc_idx][x_idx][y_idx]);
+                fprint_cell(plankton->fptr_r, land, plankton->u_values[sc_idx][x_idx][y_idx], ",");
+                // fprintf(plankton->fptr_r, "%.16f,", plankton->u_values[sc_idx][x_idx][y_idx]);
             }
-            fprintf(plankton->fptr_r, "%.16f\n", plankton->u_values[n_m - 1][x_idx][y_idx]);
+            fprint_cell(plankton->fptr_r, land, plankton->u_values[n_m - 1][x_idx][y_idx], "\n");
+            // fprintf(plankton->fptr_r, "%.16f\n", plankton->u_values[n_m - 1][x_idx][y_idx]);
         }
     }
 
@@ -3206,13 +3217,16 @@ void print_detailed_plankton(GRID *grid, PLANKTON *plankton, int time)
     {
         for (y_idx = 0; y_idx < n_y; y_idx++)
         {
+            int land = is_land(grid, x_idx, y_idx);
             fprintf(plankton->fptr_r, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
                     grid->y_values[y_idx]);
             for (sc_idx = 0; sc_idx < (n_m - 1); sc_idx++)
             {
-                fprintf(plankton->fptr_r, "%.16f,", plankton->u_values[sc_idx][x_idx][y_idx]);
+                fprint_cell(plankton->fptr_r, land, plankton->u_values[sc_idx][x_idx][y_idx], ",");
+                // fprintf(plankton->fptr_r, "%.16f,", plankton->u_values[sc_idx][x_idx][y_idx]);
             }
-            fprintf(plankton->fptr_r, "%.16f\n", plankton->u_values[n_m - 1][x_idx][y_idx]);
+            fprint_cell(plankton->fptr_r, land, plankton->u_values[n_m - 1][x_idx][y_idx], "\n");
+            // fprintf(plankton->fptr_r, "%.16f\n", plankton->u_values[n_m - 1][x_idx][y_idx]);
         }
     }
 
@@ -3243,6 +3257,7 @@ void print_timestep_pelagic(RUN *run, GRID *grid, PELAGIC *pelagic, int time)
     {
         for (y_idx = 0; y_idx < n_y; y_idx += (int)rint(grid->youtstep / grid->ystep))
         {
+            int land = is_land(grid, x_idx, y_idx);
             fprintf(pelagic->fptr_r, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
                     grid->y_values[y_idx]);
             fprintf(pelagic->fptr_g, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
@@ -3258,25 +3273,36 @@ void print_timestep_pelagic(RUN *run, GRID *grid, PELAGIC *pelagic, int time)
                     grid->y_values[y_idx]);
             for (sc_idx = 0; sc_idx < (n_m - 1); sc_idx += (int)rint(grid->moutstep / grid->mstep))
             {
-                fprintf(pelagic->fptr_r, "%.16f,", pelagic->u_values[sc_idx][x_idx][y_idx]);
-                fprintf(pelagic->fptr_g, "%.16f,", pelagic->g_values[sc_idx][x_idx][y_idx]);
-                fprintf(pelagic->fptr_m, "%.16f,", pelagic->mu_values[sc_idx][x_idx][y_idx]);
+                fprint_cell(pelagic->fptr_r, land, pelagic->u_values[sc_idx][x_idx][y_idx], ",");
+                fprint_cell(pelagic->fptr_g, land, pelagic->g_values[sc_idx][x_idx][y_idx], ",");
+                fprint_cell(pelagic->fptr_m, land, pelagic->mu_values[sc_idx][x_idx][y_idx], ",");
+
+                // fprintf(pelagic->fptr_r, "%.16f,", pelagic->u_values[sc_idx][x_idx][y_idx]);
+                // fprintf(pelagic->fptr_g, "%.16f,", pelagic->g_values[sc_idx][x_idx][y_idx]);
+                // fprintf(pelagic->fptr_m, "%.16f,", pelagic->mu_values[sc_idx][x_idx][y_idx]);
                 for (pel_species_idx = 0; pel_species_idx < n_pel_species; pel_species_idx++)
                 {
-                    fprintf(pelagic->fptr_pred[pel_species_idx], "%.16f,",
-                            pelagic->mu_pred_values[pel_species_idx][sc_idx][x_idx][y_idx]);
+                    fprint_cell(pelagic->fptr_pred[pel_species_idx], land, pelagic->mu_pred_values[pel_species_idx][sc_idx][x_idx][y_idx], ",");
+                    // fprintf(pelagic->fptr_pred[pel_species_idx], "%.16f,",
+                    //         pelagic->mu_pred_values[pel_species_idx][sc_idx][x_idx][y_idx]);
                 }
-                fprintf(pelagic->fptr_fish, "%.16f,", pelagic->mu_fish_values[sc_idx][x_idx][y_idx]);
+                fprint_cell(pelagic->fptr_fish, land, pelagic->mu_fish_values[sc_idx][x_idx][y_idx], ",");
+                // fprintf(pelagic->fptr_fish, "%.16f,", pelagic->mu_fish_values[sc_idx][x_idx][y_idx]);
             }
-            fprintf(pelagic->fptr_r, "%.16f\n", pelagic->u_values[n_m - 1][x_idx][y_idx]);
-            fprintf(pelagic->fptr_g, "%.16f\n", pelagic->g_values[n_m - 1][x_idx][y_idx]);
-            fprintf(pelagic->fptr_m, "%.16f\n", pelagic->mu_values[n_m - 1][x_idx][y_idx]);
+            fprint_cell(pelagic->fptr_r, land, pelagic->u_values[n_m - 1][x_idx][y_idx], "\n");
+            fprint_cell(pelagic->fptr_g, land, pelagic->g_values[n_m - 1][x_idx][y_idx], "\n");
+            fprint_cell(pelagic->fptr_m, land, pelagic->mu_values[n_m - 1][x_idx][y_idx], "\n");
+            // fprintf(pelagic->fptr_r, "%.16f\n", pelagic->u_values[n_m - 1][x_idx][y_idx]);
+            // fprintf(pelagic->fptr_g, "%.16f\n", pelagic->g_values[n_m - 1][x_idx][y_idx]);
+            // fprintf(pelagic->fptr_m, "%.16f\n", pelagic->mu_values[n_m - 1][x_idx][y_idx]);
             for (pel_species_idx = 0; pel_species_idx < n_pel_species; pel_species_idx++)
             {
-                fprintf(pelagic->fptr_pred[pel_species_idx], "%.16f\n",
-                        pelagic->mu_pred_values[pel_species_idx][n_m - 1][x_idx][y_idx]);
+                fprint_cell(pelagic->fptr_pred[pel_species_idx], land, pelagic->mu_pred_values[pel_species_idx][n_m - 1][x_idx][y_idx], "\n");
+                // fprintf(pelagic->fptr_pred[pel_species_idx], "%.16f\n",
+                //         pelagic->mu_pred_values[pel_species_idx][n_m - 1][x_idx][y_idx]);
             }
-            fprintf(pelagic->fptr_fish, "%.16f\n", pelagic->mu_fish_values[n_m - 1][x_idx][y_idx]);
+            fprint_cell(pelagic->fptr_fish, land, pelagic->mu_fish_values[n_m - 1][x_idx][y_idx], "\n");
+            // fprintf(pelagic->fptr_fish, "%.16f\n", pelagic->mu_fish_values[n_m - 1][x_idx][y_idx]);
         }
     }
 
@@ -3325,6 +3351,7 @@ void print_detailed_pelagic(RUN *run, GRID *grid, PELAGIC *pelagic, int time)
     {
         for (y_idx = 0; y_idx < n_y; y_idx++)
         {
+            int land = is_land(grid, x_idx, y_idx);
             fprintf(pelagic->fptr_r, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
                     grid->y_values[y_idx]);
             fprintf(pelagic->fptr_g, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
@@ -3340,25 +3367,25 @@ void print_detailed_pelagic(RUN *run, GRID *grid, PELAGIC *pelagic, int time)
                     grid->y_values[y_idx]);
             for (sc_idx = 0; sc_idx < (n_m - 1); sc_idx++)
             {
-                fprintf(pelagic->fptr_r, "%.16f,", pelagic->u_values[sc_idx][x_idx][y_idx]);
-                fprintf(pelagic->fptr_g, "%.16f,", pelagic->g_values[sc_idx][x_idx][y_idx]);
-                fprintf(pelagic->fptr_m, "%.16f,", pelagic->mu_values[sc_idx][x_idx][y_idx]);
+                fprint_cell(pelagic->fptr_r, land, pelagic->u_values[sc_idx][x_idx][y_idx], ",");
+                fprint_cell(pelagic->fptr_g, land, pelagic->g_values[sc_idx][x_idx][y_idx], ",");
+                fprint_cell(pelagic->fptr_m, land, pelagic->mu_values[sc_idx][x_idx][y_idx], ",");
                 for (pel_species_idx = 0; pel_species_idx < n_pel_species; pel_species_idx++)
                 {
-                    fprintf(pelagic->fptr_pred[pel_species_idx], "%.16f,",
-                            pelagic->mu_pred_values[pel_species_idx][sc_idx][x_idx][y_idx]);
+                    fprint_cell(pelagic->fptr_pred[pel_species_idx], land,
+                            pelagic->mu_pred_values[pel_species_idx][sc_idx][x_idx][y_idx], ",");
                 }
-                fprintf(pelagic->fptr_fish, "%.16f,", pelagic->mu_fish_values[sc_idx][x_idx][y_idx]);
+                fprint_cell(pelagic->fptr_fish, land, pelagic->mu_fish_values[sc_idx][x_idx][y_idx], ",");
             }
-            fprintf(pelagic->fptr_r, "%.16f\n", pelagic->u_values[n_m - 1][x_idx][y_idx]);
-            fprintf(pelagic->fptr_g, "%.16f\n", pelagic->g_values[n_m - 1][x_idx][y_idx]);
-            fprintf(pelagic->fptr_m, "%.16f\n", pelagic->mu_values[n_m - 1][x_idx][y_idx]);
+            fprint_cell(pelagic->fptr_r, land, pelagic->u_values[n_m - 1][x_idx][y_idx], "\n");
+            fprint_cell(pelagic->fptr_g, land, pelagic->g_values[n_m - 1][x_idx][y_idx], "\n");
+            fprint_cell(pelagic->fptr_m, land, pelagic->mu_values[n_m - 1][x_idx][y_idx], "\n");
             for (pel_species_idx = 0; pel_species_idx < n_pel_species; pel_species_idx++)
             {
-                fprintf(pelagic->fptr_pred[pel_species_idx], "%.16f\n",
-                        pelagic->mu_pred_values[pel_species_idx][n_m - 1][x_idx][y_idx]);
+                fprint_cell(pelagic->fptr_pred[pel_species_idx], land,
+                        pelagic->mu_pred_values[pel_species_idx][n_m - 1][x_idx][y_idx], "\n");
             }
-            fprintf(pelagic->fptr_fish, "%.16f\n", pelagic->mu_fish_values[n_m - 1][x_idx][y_idx]);
+            fprint_cell(pelagic->fptr_fish, land, pelagic->mu_fish_values[n_m - 1][x_idx][y_idx], "\n");
         }
     }
 
@@ -3393,6 +3420,7 @@ void print_timestep_benthic(GRID *grid, BENTHIC *benthic, int time)
     {
         for (y_idx = 0; y_idx < n_y; y_idx += (int)rint(grid->youtstep / grid->ystep))
         {
+            int land = is_land(grid, x_idx, y_idx);
             fprintf(benthic->fptr_r, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
                     grid->y_values[y_idx]);
             fprintf(benthic->fptr_g, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
@@ -3405,17 +3433,17 @@ void print_timestep_benthic(GRID *grid, BENTHIC *benthic, int time)
                     grid->y_values[y_idx]);
             for (sc_idx = 0; sc_idx < (n_m - 1); sc_idx += (int)rint(grid->moutstep / grid->mstep))
             {
-                fprintf(benthic->fptr_r, "%.16f,", benthic->u_values[sc_idx][x_idx][y_idx]);
-                fprintf(benthic->fptr_g, "%.16f,", benthic->g_values[sc_idx][x_idx][y_idx]);
-                fprintf(benthic->fptr_m, "%.16f,", benthic->mu_values[sc_idx][x_idx][y_idx]);
-                fprintf(benthic->fptr_pred, "%.16f,", benthic->mu_pred_values[sc_idx][x_idx][y_idx]);
-                fprintf(benthic->fptr_fish, "%.16f,", benthic->mu_fish_values[sc_idx][x_idx][y_idx]);
+                fprint_cell(benthic->fptr_r, land, benthic->u_values[sc_idx][x_idx][y_idx], ",");
+                fprint_cell(benthic->fptr_g, land, benthic->g_values[sc_idx][x_idx][y_idx], ",");
+                fprint_cell(benthic->fptr_m, land, benthic->mu_values[sc_idx][x_idx][y_idx], ",");
+                fprint_cell(benthic->fptr_pred, land, benthic->mu_pred_values[sc_idx][x_idx][y_idx], ",");
+                fprint_cell(benthic->fptr_fish, land, benthic->mu_fish_values[sc_idx][x_idx][y_idx], ",");
             }
-            fprintf(benthic->fptr_r, "%.16f\n", benthic->u_values[n_m - 1][x_idx][y_idx]);
-            fprintf(benthic->fptr_g, "%.16f\n", benthic->g_values[n_m - 1][x_idx][y_idx]);
-            fprintf(benthic->fptr_m, "%.16f\n", benthic->mu_values[n_m - 1][x_idx][y_idx]);
-            fprintf(benthic->fptr_pred, "%.16f\n", benthic->mu_pred_values[n_m - 1][x_idx][y_idx]);
-            fprintf(benthic->fptr_fish, "%.16f\n", benthic->mu_fish_values[n_m - 1][x_idx][y_idx]);
+            fprint_cell(benthic->fptr_r, land, benthic->u_values[n_m - 1][x_idx][y_idx], "\n");
+            fprint_cell(benthic->fptr_g, land, benthic->g_values[n_m - 1][x_idx][y_idx], "\n");
+            fprint_cell(benthic->fptr_m, land, benthic->mu_values[n_m - 1][x_idx][y_idx], "\n");
+            fprint_cell(benthic->fptr_pred, land, benthic->mu_pred_values[n_m - 1][x_idx][y_idx], "\n");
+            fprint_cell(benthic->fptr_fish, land, benthic->mu_fish_values[n_m - 1][x_idx][y_idx], "\n");
         }
     }
 
@@ -3453,6 +3481,7 @@ void print_detailed_benthic(GRID *grid, BENTHIC *benthic, int time)
     {
         for (y_idx = 0; y_idx < n_y; y_idx++)
         {
+            int land = is_land(grid, x_idx, y_idx);
             fprintf(benthic->fptr_r, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
                     grid->y_values[y_idx]);
             fprintf(benthic->fptr_g, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
@@ -3465,17 +3494,17 @@ void print_detailed_benthic(GRID *grid, BENTHIC *benthic, int time)
                     grid->y_values[y_idx]);
             for (sc_idx = 0; sc_idx < (n_m - 1); sc_idx++)
             {
-                fprintf(benthic->fptr_r, "%.16f,", benthic->u_values[sc_idx][x_idx][y_idx]);
-                fprintf(benthic->fptr_g, "%.16f,", benthic->g_values[sc_idx][x_idx][y_idx]);
-                fprintf(benthic->fptr_m, "%.16f,", benthic->mu_values[sc_idx][x_idx][y_idx]);
-                fprintf(benthic->fptr_pred, "%.16f,", benthic->mu_pred_values[sc_idx][x_idx][y_idx]);
-                fprintf(benthic->fptr_fish, "%.16f,", benthic->mu_fish_values[sc_idx][x_idx][y_idx]);
+                fprint_cell(benthic->fptr_r, land, benthic->u_values[sc_idx][x_idx][y_idx], ",");
+                fprint_cell(benthic->fptr_g, land, benthic->g_values[sc_idx][x_idx][y_idx], ",");
+                fprint_cell(benthic->fptr_m, land, benthic->mu_values[sc_idx][x_idx][y_idx], ",");
+                fprint_cell(benthic->fptr_pred, land, benthic->mu_pred_values[sc_idx][x_idx][y_idx], ",");
+                fprint_cell(benthic->fptr_fish, land, benthic->mu_fish_values[sc_idx][x_idx][y_idx], ",");
             }
-            fprintf(benthic->fptr_r, "%.16f\n", benthic->u_values[n_m - 1][x_idx][y_idx]);
-            fprintf(benthic->fptr_g, "%.16f\n", benthic->g_values[n_m - 1][x_idx][y_idx]);
-            fprintf(benthic->fptr_m, "%.16f\n", benthic->mu_values[n_m - 1][x_idx][y_idx]);
-            fprintf(benthic->fptr_pred, "%.16f\n", benthic->mu_pred_values[n_m - 1][x_idx][y_idx]);
-            fprintf(benthic->fptr_fish, "%.16f\n", benthic->mu_fish_values[n_m - 1][x_idx][y_idx]);
+            fprint_cell(benthic->fptr_r, land, benthic->u_values[n_m - 1][x_idx][y_idx], "\n");
+            fprint_cell(benthic->fptr_g, land, benthic->g_values[n_m - 1][x_idx][y_idx], "\n");
+            fprint_cell(benthic->fptr_m, land, benthic->mu_values[n_m - 1][x_idx][y_idx], "\n");
+            fprint_cell(benthic->fptr_pred, land, benthic->mu_pred_values[n_m - 1][x_idx][y_idx], "\n");
+            fprint_cell(benthic->fptr_fish, land, benthic->mu_fish_values[n_m - 1][x_idx][y_idx], "\n");
         }
     }
 
@@ -3504,6 +3533,7 @@ void print_plankton_summary(GRID *grid, PLANKTON *plankton, int time)
     {
         for (y_idx = 0; y_idx < n_y; y_idx += (int)rint(grid->youtstep / grid->ystep))
         {
+            int land = is_land(grid, x_idx, y_idx);
             fprintf(plankton->fptr_summ, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
                     grid->y_values[y_idx]);
 
@@ -3513,7 +3543,7 @@ void print_plankton_summary(GRID *grid, PLANKTON *plankton, int time)
             {
                 temp += plankton->u_values[sc_idx][x_idx][y_idx] * grid->exp_m_values[sc_idx] * grid->mstep;
             }
-            fprintf(plankton->fptr_summ, "%.16f", temp);
+            fprint_cell(plankton->fptr_summ, land, temp, "");
             fprintf(plankton->fptr_summ, "\n");
         }
     }
@@ -3538,6 +3568,7 @@ void print_pelagic_summary(GRID *grid, PELAGIC *pelagic, int time)
     {
         for (y_idx = 0; y_idx < n_y; y_idx += (int)rint(grid->youtstep / grid->ystep))
         {
+            int land = is_land(grid, x_idx, y_idx);
             fprintf(pelagic->fptr_summ, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
                     grid->y_values[y_idx]);
 
@@ -3547,22 +3578,21 @@ void print_pelagic_summary(GRID *grid, PELAGIC *pelagic, int time)
             {
                 temp += pelagic->u_values[sc_idx][x_idx][y_idx] * grid->exp_m_values[sc_idx] * grid->mstep;
             }
-            fprintf(pelagic->fptr_summ, ",%.16f", temp);
+            fprint_cell(pelagic->fptr_summ, land, temp, ",");
 
             /*Pelagic Biomass Intake Rate*/
-            fprintf(pelagic->fptr_summ, ",%.16f", pelagic->pla_total[x_idx][y_idx]);
-            fprintf(pelagic->fptr_summ, ",%.16f", pelagic->pel_total[x_idx][y_idx]);
-            fprintf(pelagic->fptr_summ, ",%.16f", pelagic->ben_total[x_idx][y_idx]);
+            fprint_cell(pelagic->fptr_summ, land, pelagic->pla_total[x_idx][y_idx], ",");
+            fprint_cell(pelagic->fptr_summ, land, pelagic->pel_total[x_idx][y_idx], ",");
+            fprint_cell(pelagic->fptr_summ, land, pelagic->ben_total[x_idx][y_idx], ",");
 
             /*Biomass Lost to Predation*/
-            fprintf(pelagic->fptr_summ, ",%.16f", pelagic->pred_total[x_idx][y_idx]);
+            fprint_cell(pelagic->fptr_summ, land, pelagic->pred_total[x_idx][y_idx], ",");
 
             /*Biomass Lost to Fishing*/
-            fprintf(pelagic->fptr_summ, ",%.16f", pelagic->fish_total[x_idx][y_idx]);
+            fprint_cell(pelagic->fptr_summ, land, pelagic->fish_total[x_idx][y_idx], ",");
 
             /*Reproduction*/
-            fprintf(pelagic->fptr_summ, ",%.16f", pelagic->reproduction[x_idx][y_idx] / grid->tstep);
-            fprintf(pelagic->fptr_summ, "\n");
+            fprint_cell(pelagic->fptr_summ, land, pelagic->reproduction[x_idx][y_idx] / grid->tstep, "\n");
         }
     }
 
@@ -3585,6 +3615,7 @@ void print_benthic_summary(GRID *grid, BENTHIC *benthic, int time)
     {
         for (y_idx = 0; y_idx < n_y; y_idx += (int)rint(grid->youtstep / grid->ystep))
         {
+            int land = is_land(grid, x_idx, y_idx);
             fprintf(benthic->fptr_summ, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
                     grid->y_values[y_idx]);
 
@@ -3594,20 +3625,19 @@ void print_benthic_summary(GRID *grid, BENTHIC *benthic, int time)
             {
                 temp += benthic->u_values[sc_idx][x_idx][y_idx] * grid->exp_m_values[sc_idx] * grid->mstep;
             }
-            fprintf(benthic->fptr_summ, ",%.16f", temp);
+            fprint_cell(benthic->fptr_summ, land, temp, ",");
 
             /*Benthic Biomass Intake*/
-            fprintf(benthic->fptr_summ, ",%.16f", benthic->det_total[x_idx][y_idx]);
+            fprint_cell(benthic->fptr_summ, land, benthic->det_total[x_idx][y_idx], ",");
 
             /*Biomass Lost to Predation*/
-            fprintf(benthic->fptr_summ, ",%.16f", benthic->pred_total[x_idx][y_idx]);
+            fprint_cell(benthic->fptr_summ, land, benthic->pred_total[x_idx][y_idx], ",");
 
             /*Biomass Lost to Fishing*/
-            fprintf(benthic->fptr_summ, ",%.16f", benthic->fish_total[x_idx][y_idx]);
+            fprint_cell(benthic->fptr_summ, land, benthic->fish_total[x_idx][y_idx], ",");
 
             /*Reproduction*/
-            fprintf(benthic->fptr_summ, ",%.16f", benthic->reproduction[x_idx][y_idx] / grid->tstep);
-            fprintf(benthic->fptr_summ, "\n");
+            fprint_cell(benthic->fptr_summ, land, benthic->reproduction[x_idx][y_idx] / grid->tstep, "\n");
         }
     }
     fclose(benthic->fptr_summ);
@@ -3627,19 +3657,18 @@ void print_detritus_summary(GRID *grid, DETRITUS *detritus, int time)
     {
         for (y_idx = 0; y_idx < n_y; y_idx += (int)rint(grid->youtstep / grid->ystep))
         {
+            int land = is_land(grid, x_idx, y_idx)
             fprintf(detritus->fptr_summ, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
                     grid->y_values[y_idx]);
 
             /*Detritus Biomass Totals*/
-            fprintf(detritus->fptr_summ, ",%.16f", detritus->w_values[x_idx][y_idx]);
+            fprint_cell(detritus->fptr_summ, land, detritus->w_values[x_idx][y_idx], ",");
 
             /*Detritus In*/
-            fprintf(detritus->fptr_summ, ",%.16f", detritus->g_values[x_idx][y_idx]);
+            fprint_cell(detritus->fptr_summ, land, detritus->g_values[x_idx][y_idx], ",");
 
             /*Detritus Out*/
-            fprintf(detritus->fptr_summ, ",%.16f", detritus->mu_values[x_idx][y_idx]);
-
-            fprintf(detritus->fptr_summ, "\n");
+            fprint_cell(detritus->fptr_summ, land, detritus->mu_values[x_idx][y_idx], "\n");
         }
     }
 
