@@ -41,7 +41,7 @@
         benthic.in,
         detritus.in,
         write.files = TRUE,
-        memory.return = FALSE
+        memory.return = FALSE,
         land_mask = 1
     ) {
         #run.in is an object of class of run.params (2 strings and 6 integers relating to the entire run process)
