@@ -12,7 +12,9 @@ SizeSpectrum(
   benthic.in,
   detritus.in,
   write.files = TRUE,
-  memory.return = FALSE
+  memory.return = FALSE,
+  land_mask = 1,
+  larval_conn_matrix = NULL
 )
 }
 \arguments{
@@ -36,6 +38,22 @@ pelagic species).}
 \item{memory.return}{Bool that controls whether outputs are returned in memory.
 Default = TRUE. For large runs, this can be memory intensive. If this is set
 to FALSE, then the filenames of outputs will be returned instead of outputs.}
+
+\item{land_mask}{A vector of Bool values that express whether a cell is land (0)
+so no computation will be performed for that cell, or water (1).
+Default =1 (assumes a 0D grid with 1 cell), so a real value must be provided
+for spatial runs. // Setup cell land mask vector from R inputs. The order of
+cell indices matches the current order in C loops - Y changes fastest so
+cell indices are e.g (1,1), (1,2), (2,1), (2,2).  This index value is calculated
+two ways: In R this index would be calculated \code{(x_idx - 1) * n_y + y_idx},
+but in C it is calculated \code{x_idx * n_y + y_idx}.}
+
+\item{larval_conn_matrix}{A matrix (of size n_cell * n_cell) that contains valid
+larval transition probabilities between cells connecting them via reproductive
+output redistribution. The matrix should be in the format of rows = source-cells
+and columns = sink-cells. !Take care as there is no check of this row/col ordering!
+If reproductive output should not be redistributed from cells, just parse a
+NULL value (default).}
 }
 \value{
 Depends on \code{memory.returns} if this argument is TRUE, then this function
@@ -47,6 +65,65 @@ the filenames of outputs.
 Validates the supplied parameter objects, assembles the transfer vectors and
 calls the underlying C engine to integrate the dynamic benthic-pelagic size
 spectrum. Output text files are written under the run directory.
+}
+\section{Larval matrix}{
+
+Larvae (or eggs; the reproductive output of each species) are produced in one cell
+but can settle in another. \code{larval_matrix} says where they end up.
+Redistribution happens each time step, after reproduction is calculated and
+before adult passive / active movement. It moves newly produced larvae only
+and does not move already counted biomass (u_values).
+
+\strong{Shape.} The matrix must be \eqn{n_{cell} \times n_{cell}}, where
+\eqn{n_{cell} = n_x \times n_y} is the total number of grid cells, land
+included. Land cells are removed automatically, so it doesn't matter whether
+they are NA or 0 values. All other larval transition probabilities must be between
+(0, 1).
+
+\strong{Reading the matrix.} Rows are where larvae are produced ("from" / 'source')
+and columns are where they settle ("to"). The value in row \code{i}, column
+\code{j} is the fraction of larvae produced in cell \code{i} that settle in
+cell \code{j}. Each row must add up to 1 or less. A row total below 1 means
+the remainder is lost (e.g. exported out of the domain or dying).
+
+\strong{Cell ordering (important).} Cells are ordered by working along
+the y direction first, then moving to the next x (y-fastest). For a grid with
+\code{n_y = 3}, the order of cells in larval_matrix are:
+\preformatted{
+           y = 1  y = 2  y = 3
+  x = 1      1      2      3
+  x = 2      4      5      6
+  x = 3      7      8      9
+}
+or
+\code{
+  larval_matrix(x, y) = ((1, 1), (1, 2), (1, 3), (2, 1) . . . (3, 3))
+}
+
+In general, the cell at position (\code{ix}, \code{iy}) has number
+\code{(ix - 1) * n_y + iy}. This is the same order used for
+\code{land_mask}. It is \emph{not} the order R uses when you flatten a
+matrix with \code{as.vector()}, which runs down columns first. To get the
+numbers for your own grid, use
+\code{matrix(seq_len(n_x * n_y), n_x, n_y, byrow = TRUE)}.
+
+\strong{Application} The matrix is applied to the reproductive output of
+every pelagic species whose reproduction is calculated by the
+model at each time step. Species with fixed reproduction
+(\code{rep_method = 0}) or time-series-driven species are not affected.
+}
+
+\examples{
+n_x <- 3; n_y <- 2
+ids <- matrix(seq_len(n_x * n_y), n_x, n_y, byrow = TRUE)  # cell numbers
+ids
+
+# Send all larvae from cell (x = 1, y = 1) to the cell next to it in x,
+# (x = 2, y = 1); every other cell keeps its larvae where they are.
+P <- diag(n_x * n_y)
+P[ids[1, 1], ] <- 0
+P[ids[1, 1], ids[2, 1]] <- 1
+
 }
 \seealso{
 \code{\link[=Read.In]{Read.In()}}, \code{\link[=Setup.Run]{Setup.Run()}}
