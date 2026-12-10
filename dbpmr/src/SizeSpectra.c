@@ -9,7 +9,7 @@
 // file output, memory output or both.
 SEXP SizeSpectrum(SEXP run_params_r, SEXP grid_params_r, SEXP plankton_params_r, SEXP pelagic_params_r,
                   SEXP benthic_params_r, SEXP detritus_params_r, SEXP names_params_r, SEXP flags_params_r,
-                  SEXP output_params_r, SEXP land_mask_r)
+                  SEXP output_params_r, SEXP land_mask_r, SEXP larval_conn_matrix_r)
 {
     // Ensure that all of the SEXP objects are of the correct type after
     // passing in from R.
@@ -94,6 +94,18 @@ SEXP SizeSpectrum(SEXP run_params_r, SEXP grid_params_r, SEXP plankton_params_r,
         error("flags_params_r not correct length");
     }
 
+    // handle the larval connectivity inputs
+    const double *larval_P = NULL; // Allocate larval probability value memory
+    R_xlen_t larval_len = 0; 
+    if (!isNull(larval_conn_matrix_r)) {
+        if (!isReal(larval_conn_matrix_r)) {
+            error("larval_conn_matrix_r must be a double vector or NULL value");
+        }
+        
+        larval_P = REAL(larval_conn_matrix_r);
+        larval_len = XLENGTH(larval_conn_matrix_r);
+    }
+
     // Assign pointers for the SEXP data to correct names for function use
     int *run_params = INTEGER(run_params_r);
     int *flags_params = INTEGER(flags_params_r);
@@ -112,7 +124,7 @@ SEXP SizeSpectrum(SEXP run_params_r, SEXP grid_params_r, SEXP plankton_params_r,
     }
 
     SEXP result = SizeSpectrum_internals(run_params, grid_params, pla_params, pel_params, ben_params, det_params,
-                                         names_params, flags_params, output_params, land_mask, n_mask);
+                                         names_params, flags_params, output_params, land_mask, n_mask, larval_P, larval_len);
     return (result);
 }
 
@@ -122,7 +134,7 @@ SEXP SizeSpectrum(SEXP run_params_r, SEXP grid_params_r, SEXP plankton_params_r,
 
 static SEXP SizeSpectrum_internals(int *run_params, double *grid_params, double *pla_params, double *pel_params,
                                    double *ben_params, double *det_params, char **names_params, int *flags_params,
-                                   int *output_params, int *land_mask, R_xlen_t mask_length)
+                                   int *output_params, int *land_mask, R_xlen_t mask_length, double *larval_conn, R_xlen_t larval_length)
 // run_params is an array of run parameters
 // grid_params is an array of grid discretisation values
 // pla_params is plankton params

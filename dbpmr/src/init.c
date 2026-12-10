@@ -14,11 +14,12 @@ extern SEXP SizeSpectrum(
         SEXP names_params_r, 
         SEXP flags_params_r,
         SEXP output_params_r,
-        SEXP land_mask_r
+        SEXP land_mask_r,
+        SEXP larval_conn_matrix_r
 );
 
 static const R_CallMethodDef CallEntries[] = {
-    {"SizeSpectrum", (DL_FUNC) &SizeSpectrum, 10},
+    {"SizeSpectrum", (DL_FUNC) &SizeSpectrum, 11},
     {NULL, NULL, 0}
 };
 
