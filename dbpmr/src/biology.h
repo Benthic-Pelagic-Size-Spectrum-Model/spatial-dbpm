@@ -32,4 +32,8 @@ double mu_det(int, int, RUN *, GRID *, COMMUNITY *); // Calculates mu values for
 
 void calculate_reproduction(RUN *, GRID *, COMMUNITY *); // Calculates reproduction for any system
 
+// Functions for redistribution of reproductive output according to spatial transition probabilities
+void redistribute_values(LARVAL *, GRID *, double **);
+void redistribute_reproduction(RUN *, GRID *, COMMUNITY *);
+
 #endif

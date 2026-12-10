@@ -161,6 +161,9 @@ static SEXP SizeSpectrum_internals(int *run_params, double *grid_params, double 
     /*Setup grid*/
     setup_grid(&grid, grid_params, land_mask, mask_length);
 
+    // Setup the larval connectivity matrix structure
+    setup_larval_matrix(&run->larval_connectivity, &grid, larval_conn, larval_length);
+
     SEXP result = R_NilValue;
     if (run.return_memory)
         result = PROTECT(allocVector(VECSXP, 18));
@@ -469,6 +472,9 @@ void calculate_results(RUN *run, GRID *grid, COMMUNITY *community, OUTPUT *out, 
     /*Calculate starting reproduction allocation*/
     calculate_reproduction(run, grid, community);
 
+    // Redistribute larvae according to input larval transition probability matrix
+    redistribute_reproduction(run, grid, community);
+
     /*Print run info and starting output values*/
     /*plankton*/
     if (grid->toutmin == 0 && run->return_memory)
@@ -622,6 +628,9 @@ void calculate_results(RUN *run, GRID *grid, COMMUNITY *community, OUTPUT *out, 
 
         /*Calculate starting reproduction allocation*/
         calculate_reproduction(run, grid, community);
+
+        // Redistribute pelagic reproductive output according to user larval transition probability array
+        redistribute_reproduction(run, grid, community);
 
         /*If Spatial Model is being used (1D = x movement only; 2D = x then y).
           NOTE: the outer guard must admit spatial_dim==2 as well — the inner spatial_dim==2
