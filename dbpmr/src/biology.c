@@ -767,3 +767,53 @@ void calculate_reproduction(RUN *run, GRID *grid, COMMUNITY *community)
         }
     }
 }
+
+// rep_field is a double** containing the reproductive output values (across the grid) before redistribution
+void redistribute_values(LARVAL *larv, GRID *grid, double **rep_field)
+{
+    const int n_o = larv->n_ocean, n_y = grid->n_y;
+    double *src = larv->src, dst* = larv->dst;
+    const double *P = larv->P;
+    int ocean_idx, from, to;
+
+    // Gather all of the reproductive field values for all ocean cells in the
+    // order that matches ocean_cell_ids
+    for (ocean_idx = 0; ocean_idx < n_o; ocean_idx++) {
+        int cell = larv->ocean_cell_ids[ocean_idx]; // the real ID of the ocean cell in the total grid
+        src[ocean_idx] = rep_field[cell / n_y][cell % n_y]; // X and Y indexing into reproductive field
+        dst[ocean_idx] = 0.0;
+    }
+
+    // For each source cell redistribute larvae to each destination cell, adding
+    // to the destinations larval amount as it progresses
+    for (from = 0; from < n_o; from++) { // Loop through each source cell
+        double source_larv = src[from]; // Larvae produced at this source cell
+        if (source_larv == 0.0 continue); // If there are no larvae produced by cell skip it
+
+        const double *row = P + (size_t)from * n_o; // the larval transition probabilities for this source cell
+        for (to = 0; to < n_o; to++) {
+            dst[to] += source_larv * row[to]; // Each destination gets its proportion of source_larv
+        }
+    }
+
+    for (ocean_idx = 0; ocean_idx < n_o; ocean_idx++) {
+        int cell = larv->ocean_cell_ids[ocean_idx]; // the id of the ocean cell in the total grid
+        rep_field[cell / n_y][cell %n_y] = dst[ocean_idx]; // Copy the new destination total into the reproductive array
+    }
+}
+
+void redistribute_reproduction(RUN *run, GRID *grid, COMMUNITY *community)
+{
+    LARVAL *larv = &run->larval_connectivity; // shortcut to larval info
+    if (!larv->on) return;
+
+    int pel_species_idx;
+    // Larval redistribution is only happening for pelagic species currently
+    for (pel_species_idx = 0; pel_species_idx < run->no_pelagic; pel_species_idx++) {
+        PELAGIC *pel = &community->pelagic[pel_species_idx];
+
+        // If the species is forced as time series or reproduction is turned off continue
+        if (pel->ts_flag != 0 || pel->rep_method == 0) continue;
+        redistribute_values(larv, grid, pel->reproduction);
+    }
+}
