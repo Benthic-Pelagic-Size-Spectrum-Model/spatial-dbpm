@@ -21,7 +21,7 @@
 #include "fishing.h"
 
 /*Protype of the internal size-spectrum function (no interface with R)*/
-static SEXP SizeSpectrum_internals(int *, double *, double *, double *, double *, double *, char **, int *, int *, int *, R_xlen_t, double *, R_xlen_t);
+static SEXP SizeSpectrum_internals(int *, double *, double *, double *, double *, double *, char **, int *, int *, int *, R_xlen_t, const double *, R_xlen_t);
 
 /*Timestepping and Output Function*/
 void calculate_results(RUN *, GRID *, COMMUNITY *, OUTPUT *, MATRIX *, MATRIX *, MATRIX *, MATRIX *);

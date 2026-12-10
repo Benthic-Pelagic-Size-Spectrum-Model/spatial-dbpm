@@ -771,8 +771,8 @@ void calculate_reproduction(RUN *run, GRID *grid, COMMUNITY *community)
 // rep_field is a double** containing the reproductive output values (across the grid) before redistribution
 void redistribute_values(LARVAL *larv, GRID *grid, double **rep_field)
 {
-    const int n_o = larv->n_ocean, n_y = grid->n_y;
-    double *src = larv->src, dst* = larv->dst;
+    const int n_o = larv->n_ocean, n_y = grid->ynum;
+    double *src = larv->src, *dst = larv->dst;
     const double *P = larv->P;
     int ocean_idx, from, to;
 
@@ -788,7 +788,7 @@ void redistribute_values(LARVAL *larv, GRID *grid, double **rep_field)
     // to the destinations larval amount as it progresses
     for (from = 0; from < n_o; from++) { // Loop through each source cell
         double source_larv = src[from]; // Larvae produced at this source cell
-        if (source_larv == 0.0 continue); // If there are no larvae produced by cell skip it
+        if (source_larv == 0.0) continue; // If there are no larvae produced by cell skip it
 
         const double *row = P + (size_t)from * n_o; // the larval transition probabilities for this source cell
         for (to = 0; to < n_o; to++) {

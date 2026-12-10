@@ -1168,9 +1168,9 @@ void setup_larval_matrix(LARVAL *larv, GRID *grid, const double *larval_P, R_xle
     larv->P = NULL;
     larv->src = NULL;
     larv->dst = NULL;
-    if (P == NULL) return; // Early return if the user does not provide a transition matrix
+    if (larval_P == NULL) return; // Early return if the user does not provide a transition matrix
 
-    const int n_x = grid->n_x, n_y = grid->n_y;
+    const int n_x = grid->xnum, n_y = grid->ynum;
     int x_idx, y_idx;
 
     // Count the number of ocean cells in the land mask
@@ -1184,7 +1184,7 @@ void setup_larval_matrix(LARVAL *larv, GRID *grid, const double *larval_P, R_xle
     // Check that the length of the P values taken from R is correct
     if (larval_len != (R_xlen_t)n_ocean * n_ocean) {
         error("larval connectivity matrix has length %.0f but n_ocean^2 = %.0f.",
-        double(larval_len), n_ocean * n_ocean);
+        (double)larval_len, (double)n_ocean * n_ocean);
     }
 
     // Check that all values are finite
@@ -1192,7 +1192,7 @@ void setup_larval_matrix(LARVAL *larv, GRID *grid, const double *larval_P, R_xle
     for (row = 0; row < n_ocean; row++) {
         double row_sum = 0.0;
         for (col = 0; col < n_ocean; col++) {
-            double val = P[(size_t)row * n_ocean + col];
+            double val = larval_P[(size_t)row * n_ocean + col];
             if (!R_FINITE(val) || val < 0.0) {
                 error("larval_matrix[%d, %d] (R index) is not valid.", row + 1, col + 1);
                 row_sum += val;
@@ -1217,6 +1217,6 @@ void setup_larval_matrix(LARVAL *larv, GRID *grid, const double *larval_P, R_xle
             if (!is_land(grid, x_idx, y_idx)) larv->ocean_cell_ids[o++] = x_idx * n_y + y_idx;
         }
     }
-    larv->P = P;
+    larv->P = larval_P;
     larv->on = 1;
 }

@@ -134,7 +134,7 @@ SEXP SizeSpectrum(SEXP run_params_r, SEXP grid_params_r, SEXP plankton_params_r,
 
 static SEXP SizeSpectrum_internals(int *run_params, double *grid_params, double *pla_params, double *pel_params,
                                    double *ben_params, double *det_params, char **names_params, int *flags_params,
-                                   int *output_params, int *land_mask, R_xlen_t mask_length, double *larval_conn, R_xlen_t larval_length)
+                                   int *output_params, int *land_mask, R_xlen_t mask_length, const double *larval_conn, R_xlen_t larval_length)
 // run_params is an array of run parameters
 // grid_params is an array of grid discretisation values
 // pla_params is plankton params
@@ -162,7 +162,7 @@ static SEXP SizeSpectrum_internals(int *run_params, double *grid_params, double 
     setup_grid(&grid, grid_params, land_mask, mask_length);
 
     // Setup the larval connectivity matrix structure
-    setup_larval_matrix(&run->larval_connectivity, &grid, larval_conn, larval_length);
+    setup_larval_matrix(&run.larval_connectivity, &grid, larval_conn, larval_length);
 
     SEXP result = R_NilValue;
     if (run.return_memory)

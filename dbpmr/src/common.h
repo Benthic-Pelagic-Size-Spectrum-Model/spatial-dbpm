@@ -21,7 +21,7 @@ typedef struct larval_connectivity
     int *ocean_cell_ids; // grid cell indices for each of the ocean cells in the domain
     const double *P; // larval transition probabilities for ocean cells
     double *src; // Temporary array holding the reproductive values from a source
-    double *dst // Temporary array holding the reproductive values going to a sink
+    double *dst; // Temporary array holding the reproductive values going to a sink
 } LARVAL;
 
 typedef struct run_info
