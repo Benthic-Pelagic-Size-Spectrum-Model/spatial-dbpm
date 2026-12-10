@@ -32,4 +32,6 @@ void set_land_to_zero(RUN *, GRID *, COMMUNITY *);
 double x_start(double, double);
 double y_start(double, double);
 
+void setup_larval_matrix(LARVAL *, GRID *, const double *, R_xlen_t);
+
 #endif

@@ -1154,3 +1154,69 @@ double y_start(double y, double t)
     ans = 2 * exp(-((y - 500) * (y - 500) / 20000));
     return ans;
 }
+
+// Setup up the larval connectivity structure that sits within a RUN
+// larval_conn is the larval structure of focus
+// larval_P is the vector (from the ocean transition matrix) from R containing
+// transition probability values for ocean-cell pairs
+// larval_len contains the length of this vector
+void setup_larval_matrix(LARVAL *larv, GRID *grid, const double *larval_P, R_xlen_t larval_len)
+{
+    larv->on = 0;
+    larv->n_ocean = 0;
+    larv->ocean_cell_ids = NULL;
+    larv->P = NULL;
+    larv->src = NULL;
+    larv->dst = NULL;
+    if (P == NULL) return; // Early return if the user does not provide a transition matrix
+
+    const int n_x = grid->n_x, n_y = grid->n_y;
+    int x_idx, y_idx;
+
+    // Count the number of ocean cells in the land mask
+    int n_ocean = 0;
+    for (x_idx = 0; x_idx < n_x; x_idx++) {
+        for (y_idx = 0; y_idx < n_y; y_idx++) {
+            if (!is_land(grid, x_idx, y_idx)) n_ocean++;
+        }
+    }
+
+    // Check that the length of the P values taken from R is correct
+    if (larval_len != (R_xlen_t)n_ocean * n_ocean) {
+        error("larval connectivity matrix has length %.0f but n_ocean^2 = %.0f.",
+        double(larval_len), n_ocean * n_ocean);
+    }
+
+    // Check that all values are finite
+    int row, col;
+    for (row = 0; row < n_ocean; row++) {
+        double row_sum = 0.0;
+        for (col = 0; col < n_ocean; col++) {
+            double val = P[(size_t)row * n_ocean + col];
+            if (!R_FINITE(val) || val < 0.0) {
+                error("larval_matrix[%d, %d] (R index) is not valid.", row + 1, col + 1);
+                row_sum += val;
+            }
+        }
+        if (row_sum > 1.0 + 1e-6) {
+            error("larval_matrix row %d (R index) sums to > 1.", row + 1);
+        }
+    }
+
+    // Allocate values
+    larv->n_ocean = n_ocean;
+    larv->ocean_cell_ids = (int *)safe_malloc(n_ocean * sizeof(int), __LINE__, __FILE__);
+    larv->src = (double *)safe_malloc(n_ocean * sizeof(double), __LINE__, __FILE__);
+    larv->dst = (double *)safe_malloc(n_ocean * sizeof(double), __LINE__, __FILE__);
+    
+    // Allocate cell indices in the correct order (y varies fastest to match R matrix ordering)
+    // ocean_cell_ids will match which(land_mask == 1) in R
+    int o = 0;
+    for (x_idx = 0; x_idx < n_x; x_idx++) {
+        for (y_idx = 0; y_idx < n_y; y_idx++) {
+            if (!is_land(grid, x_idx, y_idx)) larv->ocean_cell_ids[o++] = x_idx * n_y + y_idx;
+        }
+    }
+    larv->P = P;
+    larv->on = 1;
+}

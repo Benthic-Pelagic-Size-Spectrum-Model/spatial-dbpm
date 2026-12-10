@@ -77,6 +77,11 @@ void free_mem(RUN *run, GRID *grid, COMMUNITY *community, MATRIX *pelmatrix, MAT
     }
     free(grid->land_mask);
 
+    // Free vector fields allocated to run->larval_connectivity
+    free(run->larval_connectivity->ocean_cell_ids); // free(NULL) is safe when switched off
+    free(run->larval_connectivity->src);
+    free(run->larval_connectivity->dst);
+
     /*Free pelagic values*/
     for (pel_species_idx = 0; pel_species_idx < n_pel_species; pel_species_idx++)
     {
