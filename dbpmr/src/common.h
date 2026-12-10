@@ -14,6 +14,16 @@
 // Structure Declarations //
 //------------------------//
 
+typedef struct larval_connectivity
+{
+    int on; // Flag for whether external larval connectivity is used or not
+    int n_ocean; // The number of valid ocean cells (excludes land cells from grid->land_mask)
+    int *ocean_cell_ids; // grid cell indices for each of the ocean cells in the domain
+    const double *P; // larval transition probabilities for ocean cells
+    double *src; // Temporary array holding the reproductive values from a source
+    double *dst // Temporary array holding the reproductive values going to a sink
+} LARVAL;
+
 typedef struct run_info
 {
 
@@ -78,6 +88,7 @@ typedef struct run_info
                      // before sinking; export uses max(m, export_magg). Default -1e30 = no floor (pure per-particle)
     double gravity;  // gravity channel value (unused; presence via col_gravity toggles gravity fishing)
 
+    LARVAL larval_connectivity; // Add sub-struct to hold the larval connectivity information
 } RUN;
 
 /*Contains all information regarding grid discretisation*/
