@@ -716,24 +716,28 @@
         }
         land_mask <- as.integer(land_mask)
 
-        ocean_cells <- which(land_mask == 1) # Identify valid ocean cell indices
-        stopifnot(
-            nrow(larval_conn_matrix) == length(land_mask),
-            ncol(larval_conn_matrix) == length(land_mask)
-        ) # Ensure that there are the correct dimensions
+        if (!is.null(larval_conn_matrix)) {
+            ocean_cells <- which(land_mask == 1) # Identify valid ocean cell indices
+            stopifnot(
+                nrow(larval_conn_matrix) == length(land_mask),
+                ncol(larval_conn_matrix) == length(land_mask)
+            ) # Ensure that there are the correct dimensions
 
-        ocean_P <- larval_conn_matrix[ocean, ocean]
-        stopifnot(
-            is.numeric(ocean_P),
-            !anyNA(ocean_P),
-            all(ocean_P >= 0),
-            all(rowSums(ocean_P) <= 1 + 1e-6) # Each source row should have transition probabilities not exceeding 1
-        )
-        storage.mode(ocean_P) <- "double"
+            ocean_P <- larval_conn_matrix[ocean_cells, ocean_cells]
+            stopifnot(
+                is.numeric(ocean_P),
+                !anyNA(ocean_P),
+                all(ocean_P >= 0),
+                all(rowSums(ocean_P) <= 1 + 1e-6) # Each source row should have transition probabilities not exceeding 1
+            )
+            storage.mode(ocean_P) <- "double"
 
-        larval_conn_flat <- as.vector(t(ocean_P)) # convert this matrix into a vector in
-        # row-major order so that y varies fastest and
-        # to get a P value P[from, to] -> from * n_ocean + to
+            larval_conn_flat <- as.vector(t(ocean_P)) # convert this matrix into a vector in
+            # row-major order so that y varies fastest and
+            # to get a P value P[from, to] -> from * n_ocean + to
+        } else {
+            larval_conn_flat <- NULL
+        }
 
         #-------------#
         # Call C code #
@@ -813,7 +817,7 @@
             pred = results$pelagic_species,
             time = results$time
         )
-        dimnames(results$pelagic_rep) <_ list(
+        dimnames(results$pelagic_rep) <- list(
             x = results$x,
             y = results$y,
             species = results$pelagic_species,
@@ -831,7 +835,7 @@
         dimnames(results$benthic_mu_pred) <- benthic_dimensions
         dimnames(results$benthic_mu_fish) <- benthic_dimensions
         dimnames(results$benthic_g) <- benthic_dimensions
-        dimnames(results$benthic_rep) <_ list(
+        dimnames(results$benthic_rep) <- list(
             x = results$x,
             y = results$y,
             species = results$benthic_species,

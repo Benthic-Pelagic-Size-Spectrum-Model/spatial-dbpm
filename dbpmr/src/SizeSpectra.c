@@ -166,7 +166,7 @@ static SEXP SizeSpectrum_internals(int *run_params, double *grid_params, double 
 
     SEXP result = R_NilValue;
     if (run.return_memory)
-        result = PROTECT(allocVector(VECSXP, 18));
+        result = PROTECT(allocVector(VECSXP, 20));
 
     /*Setup community*/
     community.plankton = (PLANKTON *)safe_malloc(sizeof(PLANKTON), __LINE__, __FILE__);
