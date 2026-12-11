@@ -35,4 +35,6 @@ void print_detailed_plankton(GRID *, PLANKTON *, int);
 void print_detailed_pelagic(RUN *, GRID *, PELAGIC *, int);
 void print_detailed_benthic(GRID *, BENTHIC *, int);
 
+void fprint_cell(FILE *, int , double , const char *);
+
 #endif
