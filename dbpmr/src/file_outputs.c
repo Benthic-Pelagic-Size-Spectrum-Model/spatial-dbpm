@@ -723,7 +723,7 @@ void print_detritus_summary(GRID *grid, DETRITUS *detritus, int time)
     {
         for (y_idx = 0; y_idx < n_y; y_idx += (int)rint(grid->youtstep / grid->ystep))
         {
-            int land = is_land(grid, x_idx, y_idx)
+            int land = is_land(grid, x_idx, y_idx);
             fprintf(detritus->fptr_summ, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
                     grid->y_values[y_idx]);
 
