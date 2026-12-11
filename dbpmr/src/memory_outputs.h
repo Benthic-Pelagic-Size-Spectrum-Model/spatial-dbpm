@@ -24,6 +24,7 @@ typedef struct output_info
     double *pel_mu_fish; // Holder of pelagic mortality (from fishing) values (size of nout_m, nout_x, nout_y,
                          // n_pel_species, nout_t)
     double *pel_g;       // Holder of pelagic growth rate values (size of nout_m, nout_x, nout_y, n_pel_species, nout_t)
+    double *pel_rep // Holder of pelagic reproductive output
 
     double *ben_u; // Holder of pelagic density output values (size of nout_m, nout_x, nout_y, n_ben_species, nout_t)
     double *ben_mu_pred; // Holder of benthic mortality (from predation) values (size of nout_m, nout_x, nout_y,
@@ -31,6 +32,7 @@ typedef struct output_info
     double *ben_mu_fish; // Holder of benthic mortality (from fishing) values (size of nout_m, nout_x, nout_y,
                          // n_ben_species, nout_t)
     double *ben_g;       // Holder of pelagic growth rate values (size of nout_m, nout_x, nout_y, n_ben_species, nout_t)
+    double *ben_rep // Holder of benthic reproductive output
 
     double *det_w;  // Holder of detritus mass density output values (size of nout_x, nout_y, nout_t)
     double *det_g;  // Holder of detritus gain values (detritus - in) (size of nout_x, nout_y, nout_t)
