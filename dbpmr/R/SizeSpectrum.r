@@ -813,6 +813,12 @@
             pred = results$pelagic_species,
             time = results$time
         )
+        dimnames(results$pelagic_rep) <_ list(
+            x = results$x,
+            y = results$y,
+            species = results$pelagic_species,
+            time = results$time
+        )
 
         benthic_dimensions <- list(
             m = results$m,
@@ -825,6 +831,12 @@
         dimnames(results$benthic_mu_pred) <- benthic_dimensions
         dimnames(results$benthic_mu_fish) <- benthic_dimensions
         dimnames(results$benthic_g) <- benthic_dimensions
+        dimnames(results$benthic_rep) <_ list(
+            x = results$x,
+            y = results$y,
+            species = results$benthic_species,
+            time = results$time
+        )
 
         detritus_dimensions <- list(
             x = results$x,
