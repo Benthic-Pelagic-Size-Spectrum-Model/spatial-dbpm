@@ -126,3 +126,5 @@ expected_rep <- as.vector(t(larval_conn_matrix) %*% baseline_rep)
 obtained_rep <- lvon_pel_rep[lvon_pel_rep$t == 0, ]$reproduction
 
 all.equal(expected_rep, obtained_rep, tolerance = 1e-6)
+
+## TODO: Add tests that ensure the correct errors are created
