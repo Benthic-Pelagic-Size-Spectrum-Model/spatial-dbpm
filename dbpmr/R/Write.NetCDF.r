@@ -123,6 +123,12 @@
                 longname = "growth rate (rate of change of natural-log body mass)",
                 units = "yr-1"
             ),
+            pelagic_rep = add_variable(
+                "pelagic_rep",
+                list(dx, dy, d_pel, dt),
+                longname = "reproductive output",
+                units = "yr-1"
+            ),
             benthic_u = add_variable(
                 "benthic_u",
                 list(dm, dx, dy, d_ben, dt),
@@ -146,22 +152,25 @@
                 longname = "growth rate (rate of change of natural-log body mass)",
                 units = "yr-1"
             ),
+            benthic_rep = add_variable(
+                "benthic_rep",
+                list(dx, dy, d_ben, dt),
+                longname = "reproductive output"
+            ),
             detritus_w = add_variable(
                 "detritus_w",
                 list(dx, dy, dt),
-                longname = "detritus_biomass"
+                longname = "detritus mass"
             ),
             detritus_g = add_variable(
                 "detritus_g",
                 list(dx, dy, dt),
-                longname = "detritus increase rate",
-                units = "yr-1"
+                longname = "detritus input flux"
             ),
             detritus_mu = add_variable(
                 "detritus_mu",
                 list(dx, dy, dt),
-                longname = "detritus_decrease_rate",
-                units = "yr-1"
+                longname = "detritus output flux"
             ),
             pelagic_catch = add_variable(
                 "pelagic_catch",
