@@ -73,7 +73,6 @@ run_configuration <- function(
         larval_conn_matrix
     )
 }
-cid <- function(ix, iy) (ix - 1) * n_y + iy
 
 #### Generate runs ----
 # All run tests are performed with the same land_mask that includes land cells,
@@ -81,6 +80,7 @@ cid <- function(ix, iy) (ix - 1) * n_y + iy
 xmax <- 10
 ymax <- 7
 n_cells <- xmax * ymax
+cid <- function(ix, iy, n_y = ymax) (ix - 1) * n_y + iy
 
 land_mask <- rep(1, n_cells)
 land_cells <- sample(1:n_cells, size = n_cells * 0.3, replace = FALSE)
@@ -94,7 +94,7 @@ run_configuration(nm, land_mask, NULL, xmax, ymax)
 nm <- "lv_self"
 self_conn_matrix <- matrix(0, nrow = n_cells, ncol = n_cells)
 diag(self_conn_matrix) <- 1
-run_configuration(nm, land_mask, larv_conn_matrix, xmax, ymax)
+run_configuration(nm, land_mask, self_conn_matrix, xmax, ymax)
 
 # 3) A run with a randomly generated larval connectivity matrix
 # land cell values in the connectivity matrix are not replaced with 0 so as to
@@ -119,12 +119,87 @@ custom_conn_matrix[cid(4, 3), cid(5, 3)] <- 1
 
 run_configuration(nm, land_mask, custom_conn_matrix, xmax, ymax)
 
-## Redistributed larvae (t=0) should equal the baseline larvae (t=0) multiplied by the transition values
-baseline_rep <- base_pel_rep[base_pel_rep$t == 0, ]$reproduction
-expected_rep <- as.vector(t(larval_conn_matrix) %*% baseline_rep)
+## Testing the correct functioning of the larval connectivity matrix setup
+test_that("Providing no matrix (NULL) is the same as a matrix that keeps reproduction within each cell.", {
+    null_rep <- read.csv("lv_null/fish/summary.txt", skip = 4)
+    self_rep <- read.csv("lv_self/fish/summary.txt", skip = 4)
+    expect_identical(null_rep$reproduction, self_rep$reproduction)
+})
 
-obtained_rep <- lvon_pel_rep[lvon_pel_rep$t == 0, ]$reproduction
+test_that("larval_conn_matrix is doing something", {
+    null_rep <- read.csv("lv_null/fish/summary.txt", skip = 4)
+    rand_rep <- read.csv("lv_rand/fish/summary.txt", skip = 4)
+    expect_false(identical(null_rep$reproduction, rand_rep$reproduction))
+})
 
-all.equal(expected_rep, obtained_rep, tolerance = 1e-6)
+test_that("
+        rand_conn_matrix is being correctly applied to ocean cells 
+        (according to matrix algebra - testing indexing)
+    ", {
+    ocean_cells <- which(land_mask == 1)
 
-## TODO: Add tests that ensure the correct errors are created
+    self_rep <- read.csv("lv_self/fish/summary.txt", skip = 4)
+    self_initial <- self_rep[self_rep$t == 0, ]$reproduction
+    expected_rep <- as.vector(
+        t(rand_conn_matrix[ocean_cells, ocean_cells]) %*%
+            self_initial[ocean_cells]
+    )
+
+    rand_rep <- read.csv("lv_rand/fish/summary.txt", skip = 4)
+    rand_initial <- rand_rep[rand_rep$t == 0, ]$reproduction
+    rand_ocean <- rand_initial[ocean_cells]
+    expect_true(all.equal(expected_rep, rand_ocean, tolerance = 1e-6))
+})
+
+test_that("custom_conn_matrix is being correctly applied (full larval shift from (4, 3) to (5, 3)).", {
+    self_rep <- read.csv("lv_self/fish/summary.txt", skip = 4)
+    self_initial <- self_rep[self_rep$t == 0, ]
+    moved_rep <- read.csv("lv_43_53/fish/summary.txt", skip = 4)
+    moved_initial <- moved_rep[moved_rep$t == 0, ]
+
+    expect_false(identical(
+        self_initial[
+            (self_initial$x == 4) & (self_initial$y == 3),
+        ]$reproduction,
+        moved_initial[
+            (moved_initial$x == 4) & (moved_initial$y == 3),
+        ]$reproduction
+    ))
+    expect_equal(
+        (self_initial[
+            (self_initial$x == 4) & (self_initial$y == 3),
+        ]$reproduction +
+            self_initial[
+                (self_initial$x == 5) & (self_initial$y == 3),
+            ]$reproduction),
+        moved_initial[
+            (moved_initial$x == 5) & (moved_initial$y == 3),
+        ]$reproduction,
+        tolerance = 1e-6
+    )
+})
+
+# Testing correct error appearance
+test_that("Testing error creation", {
+    conn_matrix <- matrix(0, nrow = n_cells, ncol = n_cells)
+    diag(conn_matrix) <- 1
+    conn_matrix[10, 10] <- 1.5
+
+    expect_error(run_configuration(
+        "bound_error",
+        land_mask,
+        conn_matrix,
+        xmax,
+        ymax
+    ))
+
+    conn_matrix <- matrix(0, nrow = n_cells + 1, ncol = n_cells)
+    diag(conn_matrix) <- 1
+    expect_error(run_configuration(
+        "bound_error",
+        land_mask,
+        conn_matrix,
+        xmax,
+        ymax
+    ))
+})
