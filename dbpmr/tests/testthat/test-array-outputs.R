@@ -18,18 +18,23 @@ run_out <- function(
         coupled_flag = TRUE,
         diff_method = 1
     )
+    xmin <- 0
+    xmax <- 4
+    ymin <- 0
+    ymax <- 1
+    n_cells <- length(xmin:xmax) * length(ymin:ymax)
     grid <- Setup.Grid(
         run,
         tmax = 2,
         tstep = 1 / 48,
         toutstep = toutstep,
         moutstep = moutstep,
-        xmin = 0,
-        xmax = 4,
+        xmin = xmin,
+        xmax = xmax,
         xstep = 1,
         xoutstep = xoutstep,
-        ymin = 0,
-        ymax = 1,
+        ymin = ymin,
+        ymax = ymax,
         ystep = 1,
         youtstep = 1
     )
@@ -57,6 +62,7 @@ run_out <- function(
     Setup.ts(be, run, grid, mat = uni(be))
     de <- Setup.Detritus(run, filename = "detritus")
     res <- NULL
+    land_mask <- rep(1, n_cells)
     if (output == "files") {
         invisible(capture.output(
             res <- SizeSpectrum(
@@ -68,6 +74,7 @@ run_out <- function(
                 de,
                 write.files = TRUE,
                 memory.return = FALSE,
+                land_mask = land_mask,
                 ...
             )
         ))
@@ -83,6 +90,7 @@ run_out <- function(
                 de,
                 write.files = FALSE,
                 memory.return = TRUE,
+                land_mask = land_mask,
                 ...
             )
         ))
@@ -98,6 +106,7 @@ run_out <- function(
                 de,
                 write.files = TRUE,
                 memory.return = TRUE,
+                land_mask = land_mask,
                 ...
             )
         ))
@@ -113,6 +122,7 @@ run_out <- function(
                 de,
                 write.files = FALSE,
                 memory.return = FALSE,
+                land_mask = land_mask,
                 ...
             )
         ))
