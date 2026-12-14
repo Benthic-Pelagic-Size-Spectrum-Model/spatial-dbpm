@@ -1,8 +1,4 @@
-# remotes::install_github("Benthic-Pelagic-Size-Spectrum-Model/spatial-dbpm", subdir="dbpmr", ref="main")
-setwd("sandbox")
-
-library(dbpmr)
-library(tidyverse)
+setwd(tempdir())
 
 run_configuration <- function(
     config_name,
