@@ -23,7 +23,8 @@ Setup.Grid(
   ymin = 0,
   ymax = 1000,
   ystep = 50,
-  youtstep = 50
+  youtstep = 50,
+  land_mask = 1
 )
 }
 \arguments{

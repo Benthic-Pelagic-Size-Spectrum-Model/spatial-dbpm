@@ -12,7 +12,8 @@ SizeSpectrum(
   benthic.in,
   detritus.in,
   write.files = TRUE,
-  memory.return = FALSE
+  memory.return = FALSE,
+  land_mask = 1
 )
 }
 \arguments{
@@ -36,6 +37,15 @@ pelagic species).}
 \item{memory.return}{Bool that controls whether outputs are returned in memory.
 Default = TRUE. For large runs, this can be memory intensive. If this is set
 to FALSE, then the filenames of outputs will be returned instead of outputs.}
+
+\item{land_mask}{A vector of Bool values that express whether a cell is land (0)
+so no computation will be performed for that cell, or water (1).
+Default =1 (assumes a 0D grid with 1 cell), so a real value must be provided
+for spatial runs. // Setup cell land mask vector from R inputs (the order of
+cell indices matches the current order in C loops - Y changes fastest so
+cell indices are e.g \link{1,1}, \link{1,2}, \link{2,1}, \link{2,2}).  This index value is calculated
+two ways: In R this index would be calculated \code{(x_idx - 1) * n_y + y_idx},
+but in C it is calculated \code{x_idx * n_y + y_idx}.}
 }
 \value{
 Depends on \code{memory.returns} if this argument is TRUE, then this function
