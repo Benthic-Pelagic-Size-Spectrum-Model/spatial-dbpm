@@ -704,6 +704,7 @@
             time = results$time
         )
         dimnames(results$pelagic_u) <- pelagic_dimensions
+        dimnames(results$pelagic_mu_values) <- pelagic_dimensions
         dimnames(results$pelagic_mu_fish) <- pelagic_dimensions
         dimnames(results$pelagic_g) <- pelagic_dimensions
         dimnames(results$pelagic_mu_pred) <- list(
@@ -723,6 +724,7 @@
             time = results$time
         )
         dimnames(results$benthic_u) <- benthic_dimensions
+        dimnames(results$benthic_mu_values) <- benthic_dimensions
         dimnames(results$benthic_mu_pred) <- benthic_dimensions
         dimnames(results$benthic_mu_fish) <- benthic_dimensions
         dimnames(results$benthic_g) <- benthic_dimensions

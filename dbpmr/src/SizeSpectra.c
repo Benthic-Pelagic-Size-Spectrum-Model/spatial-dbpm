@@ -387,6 +387,8 @@ typedef struct output_info
     double *pla_u; // Holder of plankton density output values (size of nout_m, nout_x, nout_y, nout_t)
 
     double *pel_u; // Holder of pelagic density output values (size of nout_m, nout_x, nout_y, n_pel_species, nout_t)
+    double *pel_mu_values; // Holder of total pelagic mortality values (size of nout_m, nout_x, nout_y,
+                         // n_pel_species, nout_t)
     double *pel_mu_pred; // Holder of pelagic mortality (from predation) values (size of nout_m, nout_x, nout_y,
                          // n_pel_species, nout_t)
     double *pel_mu_fish; // Holder of pelagic mortality (from fishing) values (size of nout_m, nout_x, nout_y,
@@ -394,6 +396,8 @@ typedef struct output_info
     double *pel_g;       // Holder of pelagic growth rate values (size of nout_m, nout_x, nout_y, n_pel_species, nout_t)
 
     double *ben_u; // Holder of pelagic density output values (size of nout_m, nout_x, nout_y, n_ben_species, nout_t)
+    double *ben_mu_values; // Holder of total benthic mortality values (size of nout_m, nout_x, nout_y,
+                         // n_ben_species, nout_t)
     double *ben_mu_pred; // Holder of benthic mortality (from predation) values (size of nout_m, nout_x, nout_y,
                          // n_ben_species, nout_t)
     double *ben_mu_fish; // Holder of benthic mortality (from fishing) values (size of nout_m, nout_x, nout_y,
@@ -648,7 +652,7 @@ static SEXP SizeSpectrum_internals(int *run_params, double *grid_params, double 
 
     SEXP result = R_NilValue;
     if (run.return_memory)
-        result = PROTECT(allocVector(VECSXP, 18));
+        result = PROTECT(allocVector(VECSXP, 20));
 
     /*Setup community*/
     community.plankton = (PLANKTON *)safe_malloc(sizeof(PLANKTON), __LINE__, __FILE__);
@@ -1920,6 +1924,13 @@ void setup_output(RUN *run, GRID *grid, OUTPUT *out, SEXP result)
     SET_VECTOR_ELT(result, 7, pel_u);
     out->pel_u = REAL(pel_u);
 
+    // Allocate the pelagic mortality (total) array in R (pel_mu_values)
+    SEXP pel_mu_values = PROTECT(
+        allocVector(REALSXP, (R_xlen_t)out->nout_m * out->nout_x * out->nout_y * run->no_pelagic * out->nout_t));
+    setAttrib(pel_mu_values, R_DimSymbol, pel_dim);
+    SET_VECTOR_ELT(result, 8, pel_mu_values);
+    out->pel_mu_values = REAL(pel_mu_values);
+
     // Allocate the pelagic mortality (predation) array in R (pel_mu_pred)
     // Predation mortality requires specific dimensions for prey and predator species combinations
     SEXP pel_pred_dim = PROTECT(allocVector(INTSXP, 6));
@@ -1933,21 +1944,21 @@ void setup_output(RUN *run, GRID *grid, OUTPUT *out, SEXP result)
     SEXP pel_mu_pred = PROTECT(allocVector(REALSXP, (R_xlen_t)out->nout_m * out->nout_x * out->nout_y *
                                                         run->no_pelagic * run->no_pelagic * out->nout_t));
     setAttrib(pel_mu_pred, R_DimSymbol, pel_pred_dim);
-    SET_VECTOR_ELT(result, 8, pel_mu_pred);
+    SET_VECTOR_ELT(result, 9, pel_mu_pred);
     out->pel_mu_pred = REAL(pel_mu_pred);
 
     // Allocate the pelagic mortality (fishing) array in R (pel_mu_fish)
     SEXP pel_mu_fish = PROTECT(
         allocVector(REALSXP, (R_xlen_t)out->nout_m * out->nout_x * out->nout_y * run->no_pelagic * out->nout_t));
     setAttrib(pel_mu_fish, R_DimSymbol, pel_dim);
-    SET_VECTOR_ELT(result, 9, pel_mu_fish);
+    SET_VECTOR_ELT(result, 10, pel_mu_fish);
     out->pel_mu_fish = REAL(pel_mu_fish);
 
     // Allocate the pelagic growth rate array in R (pel_g)
     SEXP pel_g = PROTECT(
         allocVector(REALSXP, (R_xlen_t)out->nout_m * out->nout_x * out->nout_y * run->no_pelagic * out->nout_t));
     setAttrib(pel_g, R_DimSymbol, pel_dim);
-    SET_VECTOR_ELT(result, 10, pel_g);
+    SET_VECTOR_ELT(result, 11, pel_g);
     out->pel_g = REAL(pel_g);
 
     // Benthic species //
@@ -1963,28 +1974,35 @@ void setup_output(RUN *run, GRID *grid, OUTPUT *out, SEXP result)
     SEXP ben_u = PROTECT(
         allocVector(REALSXP, (R_xlen_t)out->nout_m * out->nout_x * out->nout_y * run->no_benthic * out->nout_t));
     setAttrib(ben_u, R_DimSymbol, ben_dim);
-    SET_VECTOR_ELT(result, 11, ben_u);
+    SET_VECTOR_ELT(result, 12, ben_u);
     out->ben_u = REAL(ben_u);
+
+    // Allocate the benthic mortality (total) array in R (ben_mu_values)
+    SEXP ben_mu_values = PROTECT(
+        allocVector(REALSXP, (R_xlen_t)out->nout_m * out->nout_x * out->nout_y * run->no_benthic * out->nout_t));
+    setAttrib(ben_mu_values, R_DimSymbol, ben_dim);
+    SET_VECTOR_ELT(result, 13, ben_mu_values);
+    out->ben_mu_values = REAL(ben_mu_values);
 
     // Allocate the benthic mortality (predation) array in R (ben_mu_pred)
     SEXP ben_mu_pred = PROTECT(
         allocVector(REALSXP, (R_xlen_t)out->nout_m * out->nout_x * out->nout_y * run->no_benthic * out->nout_t));
     setAttrib(ben_mu_pred, R_DimSymbol, ben_dim);
-    SET_VECTOR_ELT(result, 12, ben_mu_pred);
+    SET_VECTOR_ELT(result, 14, ben_mu_pred);
     out->ben_mu_pred = REAL(ben_mu_pred);
 
     // Allocate the benthic mortality (fishing) array in R (ben_mu_fish)
     SEXP ben_mu_fish = PROTECT(
         allocVector(REALSXP, (R_xlen_t)out->nout_m * out->nout_x * out->nout_y * run->no_benthic * out->nout_t));
     setAttrib(ben_mu_fish, R_DimSymbol, ben_dim);
-    SET_VECTOR_ELT(result, 13, ben_mu_fish);
+    SET_VECTOR_ELT(result, 15, ben_mu_fish);
     out->ben_mu_fish = REAL(ben_mu_fish);
 
     // Allocate the benthic growth rate array in R (ben_g)
     SEXP ben_g = PROTECT(
         allocVector(REALSXP, (R_xlen_t)out->nout_m * out->nout_x * out->nout_y * run->no_benthic * out->nout_t));
     setAttrib(ben_g, R_DimSymbol, ben_dim);
-    SET_VECTOR_ELT(result, 14, ben_g);
+    SET_VECTOR_ELT(result, 16, ben_g);
     out->ben_g = REAL(ben_g);
 
     // Detritus allocations
@@ -1997,25 +2015,25 @@ void setup_output(RUN *run, GRID *grid, OUTPUT *out, SEXP result)
     // Allocate the detritus mass density array in R (det_w)
     SEXP det_w = PROTECT(allocVector(REALSXP, (R_xlen_t)out->nout_x * out->nout_y * out->nout_t));
     setAttrib(det_w, R_DimSymbol, det_dim);
-    SET_VECTOR_ELT(result, 15, det_w);
+    SET_VECTOR_ELT(result, 17, det_w);
     out->det_w = REAL(det_w);
 
     // Allocate the detritus growth array in R (det_g)
     SEXP det_g = PROTECT(allocVector(REALSXP, (R_xlen_t)out->nout_x * out->nout_y * out->nout_t));
     setAttrib(det_g, R_DimSymbol, det_dim);
-    SET_VECTOR_ELT(result, 16, det_g);
+    SET_VECTOR_ELT(result, 18, det_g);
     out->det_g = REAL(det_g);
 
     // Allocate the detritus out array in R (det_mu)
     SEXP det_mu = PROTECT(allocVector(REALSXP, (R_xlen_t)out->nout_x * out->nout_y * out->nout_t));
     setAttrib(det_mu, R_DimSymbol, det_dim);
-    SET_VECTOR_ELT(result, 17, det_mu);
+    SET_VECTOR_ELT(result, 19, det_mu);
     out->det_mu = REAL(det_mu);
 
     // Allocate the output name fields in R so that each of the outputs have names
     // This chunk uses C indexing (i.e. above^ + 1).
-    SEXP nms = PROTECT(allocVector(STRSXP, 18));
-    const char *n[18] = {"time",
+    SEXP nms = PROTECT(allocVector(STRSXP, 20));
+    const char *n[20] = {"time",
                          "m",
                          "x",
                          "y",
@@ -2023,21 +2041,23 @@ void setup_output(RUN *run, GRID *grid, OUTPUT *out, SEXP result)
                          "benthic_species",
                          "plankton_u",
                          "pelagic_u",
+                         "pelagic_mu_values",
                          "pelagic_mu_pred",
                          "pelagic_mu_fish",
                          "pelagic_g",
                          "benthic_u",
+                         "benthic_mu_values",
                          "benthic_mu_pred",
                          "benthic_mu_fish",
                          "benthic_g",
                          "detritus_w",
                          "detritus_g",
                          "detritus_mu"};
-    for (i = 0; i < 18; i++)
+    for (i = 0; i < 20; i++)
         SET_STRING_ELT(nms, i, mkChar(n[i]));
     setAttrib(result, R_NamesSymbol, nms);
 
-    UNPROTECT(24);
+    UNPROTECT(26);
 }
 
 // Calculate whether the current timestep is an output step
@@ -2099,6 +2119,12 @@ static void record_output(RUN *run, GRID *grid, COMMUNITY *c, OUTPUT *out, int t
                                                                                 (pel_species_idx +
                                                                                  run->no_pelagic * out->next_time)))] =
                         c->pelagic[pel_species_idx].u_values[out->m_sel[sc_idx]][out->x_sel[x_idx]][out->y_sel[y_idx]];
+                    
+                    out->pel_mu_values[sc_idx + (R_xlen_t)out->nout_m *
+                                            (x_idx + out->nout_x * (y_idx + (R_xlen_t)out->nout_y *
+                                                                                (pel_species_idx +
+                                                                                 run->no_pelagic * out->next_time)))] =
+                        c->pelagic[pel_species_idx].mu_values[out->m_sel[sc_idx]][out->x_sel[x_idx]][out->y_sel[y_idx]];
 
                     for (pred_idx = 0; pred_idx < run->no_pelagic; pred_idx++)
                     {
@@ -2146,6 +2172,14 @@ static void record_output(RUN *run, GRID *grid, COMMUNITY *c, OUTPUT *out, int t
                                                                                 (ben_species_idx +
                                                                                  run->no_benthic * out->next_time)))] =
                         c->benthic[ben_species_idx].u_values[out->m_sel[sc_idx]][out->x_sel[x_idx]][out->y_sel[y_idx]];
+                    
+                    out->ben_mu_values[sc_idx +
+                                     (R_xlen_t)out->nout_m *
+                                         (x_idx + out->nout_x * (y_idx + (R_xlen_t)out->nout_y *
+                                                                             (ben_species_idx +
+                                                                              run->no_benthic * out->next_time)))] =
+                        c->benthic[ben_species_idx]
+                            .mu_values[out->m_sel[sc_idx]][out->x_sel[x_idx]][out->y_sel[y_idx]];
 
                     out->ben_mu_pred[sc_idx +
                                      (R_xlen_t)out->nout_m *
