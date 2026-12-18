@@ -105,6 +105,12 @@
                 list(dm, dx, dy, d_pel, dt),
                 longname = "abundance density per unit natural-log body mass"
             ),
+            pelagic_mu_values = add_variable(
+                "pelagic_mu_values",
+                list(dm, dx, dy, d_pel, dt),
+                longname = "total mortality rate",
+                units = "yr-1"
+            ),
             pelagic_mu_pred = add_variable(
                 "pelagic_mu_pred",
                 list(dm, dx, dy, d_pelprey, d_pelpred, dt),
@@ -127,6 +133,12 @@
                 "benthic_u",
                 list(dm, dx, dy, d_ben, dt),
                 longname = "abundance density per unit natural-log body mass"
+            ),
+            benthic_mu_values = add_variable(
+                "benthic_mu_values",
+                list(dm, dx, dy, d_ben, dt),
+                longname = "total mortality rate",
+                units = "yr-1"
             ),
             benthic_mu_pred = add_variable(
                 "benthic_mu_pred",
