@@ -171,7 +171,7 @@ test_that("error if both output flags are unselected", {
     dir.create(wd)
     old <- setwd(wd)
     on.exit(setwd(old), add = TRUE)
-    expect_error(run_out("none"))
+    expect_error(run_out("none"), class = "outputs_disabled")
 })
 
 test_that("output arrays hold exactly what the text result files hold", {

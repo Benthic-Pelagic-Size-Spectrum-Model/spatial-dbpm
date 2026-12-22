@@ -24,7 +24,8 @@ Depends:
 Imports:
     utils,
     graphics,
-    ncdf4
+    ncdf4,
+    rlang
 Suggests:
     testthat (>= 3.0.0),
     knitr,
