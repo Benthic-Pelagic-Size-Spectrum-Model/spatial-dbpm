@@ -31,16 +31,17 @@ pelagic species).}
 \item{detritus.in}{A \link{detritus.params} object. Optional when
 \code{run.in@no_benthic == 0}.}
 
-\item{write.files}{Bool that controls whether output files are written.}
+\item{write.files}{Bool that controls whether output files are written. Default
+= TRUE.}
 
 \item{memory.return}{Bool that controls whether outputs are returned in memory.
-Default = TRUE. For large runs, this can be memory intensive. If this is set
+Default = FALSE. For large runs, this can be memory intensive. If this is set
 to FALSE, then the filenames of outputs will be returned instead of outputs.}
 }
 \value{
-Depends on \code{memory.returns} if this argument is TRUE, then this function
+Depends on \code{memory.return}, if this argument is TRUE, then this function
 will return all run results to memory (the same outputs that are written to results.txt)
-files. If this argument is false then a character fector will be returned containing
+files. If this argument is false then a character vector will be returned containing
 the filenames of outputs.
 }
 \description{

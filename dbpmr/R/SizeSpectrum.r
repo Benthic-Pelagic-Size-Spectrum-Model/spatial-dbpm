@@ -13,14 +13,15 @@
 #'   `run.in@no_benthic == 0`.
 #' @param detritus.in A [detritus.params] object. Optional when
 #'   `run.in@no_benthic == 0`.
-#' @param write.files Bool that controls whether output files are written.
+#' @param write.files Bool that controls whether output files are written. Default
+#'   = TRUE.
 #' @param memory.return Bool that controls whether outputs are returned in memory.
-#'   Default = TRUE. For large runs, this can be memory intensive. If this is set
+#'   Default = FALSE. For large runs, this can be memory intensive. If this is set
 #'   to FALSE, then the filenames of outputs will be returned instead of outputs.
 #'
-#' @return Depends on `memory.returns` if this argument is TRUE, then this function
+#' @return Depends on `memory.return`, if this argument is TRUE, then this function
 #'   will return all run results to memory (the same outputs that are written to results.txt)
-#'   files. If this argument is false then a character fector will be returned containing
+#'   files. If this argument is false then a character vector will be returned containing
 #'   the filenames of outputs.
 #' @seealso [Read.In()], [Setup.Run()]
 #' @export
