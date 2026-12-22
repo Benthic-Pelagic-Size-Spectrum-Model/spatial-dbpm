@@ -437,8 +437,10 @@ setClass(
 #'
 #' @slot time Model times (years).
 #' @slot m Size classes (natural-log body mass in grams).
-#' @slot x, y Spatial grid coordinates.
-#' @slot pelagic_species, benthic_species Species indices for each group.
+#' @slot x Spatial grid coordinates.
+#' @slot y Spatial grid coordinates.
+#' @slot pelagic_species Species indices for each group.
+#' @slot benthic_species Species indices for each group.
 #'
 #' @section Output arrays:
 #' \describe{

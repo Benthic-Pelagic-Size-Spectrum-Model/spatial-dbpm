@@ -22,9 +22,13 @@ group.
 
 \item{\code{m}}{Size classes (natural-log body mass in grams).}
 
-\item{\code{x,}}{y Spatial grid coordinates.}
+\item{\code{x}}{Spatial grid coordinates.}
 
-\item{\code{pelagic_species,}}{benthic_species Species indices for each group.}
+\item{\code{y}}{Spatial grid coordinates.}
+
+\item{\code{pelagic_species}}{Species indices for each group.}
+
+\item{\code{benthic_species}}{Species indices for each group.}
 }}
 
 \section{Output arrays}{

@@ -233,6 +233,18 @@ test_that("output arrays hold exactly what the text result files hold", {
     expect_equal(max(out@benthic_catch), 0)
 })
 
+permute_xy <- function(arr) {
+    dims <- names(dimnames(arr))
+    permuted_dims <- c(
+        dims[which(dims == "x")],
+        dims[which(dims == "y")],
+        dims[which(!dims %in% c("x", "y"))]
+    )
+    permuted_vals <- aperm(arr, permuted_dims)
+
+    return(permuted_vals)
+}
+
 test_that("Test the NetCDF writing capability", {
     skip_if_not_installed("ncdf4")
     wd <- tempfile("out")
@@ -264,7 +276,7 @@ test_that("Test the NetCDF writing capability", {
     )
     expect_equal(
         vapply(nc$var$pelagic_u$dim, `[[`, "", "name"),
-        c("size", "lon", "lat", "pelagic_species", "time")
+        c("lon", "lat", "size", "pelagic_species", "time")
     )
 
     # Test dimension values
@@ -274,28 +286,85 @@ test_that("Test the NetCDF writing capability", {
     get <- function(v) ncdf4::ncvar_get(nc, v, collapse_degen = FALSE)
 
     # Test output array values
-    expect_equal(get("pelagic_u"), out@pelagic_u, ignore_attr = TRUE)
-    expect_equal(get("plankton_u"), out@plankton_u, ignore_attr = TRUE)
-    expect_equal(get("benthic_g"), out@benthic_g, ignore_attr = TRUE)
+    expect_equal(
+        get("pelagic_u"),
+        permute_xy(out@pelagic_u),
+        ignore_attr = TRUE
+    )
+    expect_equal(
+        get("plankton_u"),
+        permute_xy(out@plankton_u),
+        ignore_attr = TRUE
+    )
+    expect_equal(
+        get("benthic_g"),
+        permute_xy(out@benthic_g),
+        ignore_attr = TRUE
+    )
     expect_equal(
         get("pelagic_mu_pred"),
-        out@pelagic_mu_pred,
+        permute_xy(out@pelagic_mu_pred),
         ignore_attr = TRUE
     )
     expect_equal(
         get("benthic_mu_pred"),
-        out@benthic_mu_pred,
+        permute_xy(out@benthic_mu_pred),
         ignore_attr = TRUE
     )
     expect_equal(
         get("pelagic_mu_fish"),
-        out@pelagic_mu_fish,
+        permute_xy(out@pelagic_mu_fish),
         ignore_attr = TRUE
     )
     expect_equal(
         get("pelagic_catch"),
-        out@pelagic_catch,
+        permute_xy(out@pelagic_catch),
         ignore_attr = TRUE
     )
-    expect_equal(get("detritus_w"), out@detritus_w, ignore_attr = TRUE)
+    expect_equal(
+        get("detritus_w"),
+        permute_xy(out@detritus_w),
+        ignore_attr = TRUE
+    )
+})
+
+test_that("Test NetCDF loading as raster object", {
+    skip_if_not_installed("ncdf4")
+    skip_if_not_installed("terra")
+    wd <- tempfile("out")
+    dir.create(wd)
+    old <- setwd(wd)
+    on.exit(setwd(old), add = TRUE)
+
+    out <- run_out("arrays")
+    f <- Write.NetCDF(
+        out,
+        "run.nc",
+        x = 70 + out@x,
+        y = -55 + out@y,
+        xname = "lon",
+        yname = "lat",
+        xunits = "degrees_east",
+        yunits = "degrees_north"
+    )
+    nc <- ncdf4::nc_open(f)
+    on.exit(ncdf4::nc_close(nc), add = TRUE)
+
+    raster <- terra::rast(f)
+    # Check dimensions (Raster reads y as rows, x as columns and remaining dimensions as layers)
+    expect_equal(nrow(raster), length(nc$dim$lat$vals))
+    expect_equal(ncol(raster), length(nc$dim$lon$vals))
+
+    # The number of layers is (n_size_class * n_species (1) * n_time) + (3 (detritus layers) * n_time)
+    # Note that this test will break if n_pel_species or n_ben_species are not 1 in the model run
+
+    expect_equal(
+        terra::nlyr(raster),
+        (
+            ((length(nc$var) - 3) * # All but 3 arrays have size classes (and also have species dims length 1)
+                length(nc$dim$size$vals) *
+                length(nc$dim$time$vals)) +
+                (3 * length(nc$dim$time$vals)) # 3 detritus layers without size classes
+        )
+    )
 })
