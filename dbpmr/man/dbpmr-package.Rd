@@ -47,13 +47,8 @@ Useful links:
 
 Authors:
 \itemize{
-  \item Julia Blanchard \email{julia.blanchard@utas.edu.au}
+  \item Benjamin Grier \email{uqbgrier@uq.edu.au} [contributor]
   \item Matthew Castle
-}
-
-Other contributors:
-\itemize{
-  \item Benjamin Grier [contributor]
 }
 
 }
