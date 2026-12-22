@@ -180,12 +180,7 @@ test_that("output arrays hold exactly what the text result files hold", {
     old <- setwd(wd)
     on.exit(setwd(old), add = TRUE)
     out <- run_out("both")
-    # expect_s3_class(out, "dbpmr_output")
-    # expect_named(out, c("t", "x", "y", "m", "abundance", "growth", "mortality", "predation", "fishing", "catch", "detritus"))
-    # expect_named(out$abundance, c("plankton", "fish", "benthos")); expect_named(out$growth, c("fish", "benthos"))
-    # expect_equal(dim(out$abundance$plankton), c(5L, 2L, 181L, 5L))
-    # expect_equal(out$t, seq(0, 2, 0.5)); expect_equal(out$x, 0:4); expect_equal(out$y, 0:1)
-    # expect_type(attr(out, "files"), "character")
+
     # Read in pelagic results (u) values from file
     f <- read_txt("pelagic", "results", 5, 2, 5)
 
@@ -205,7 +200,7 @@ test_that("output arrays hold exactly what the text result files hold", {
         expect_equal(as.vector(memory_output), as.vector(file_output))
     }
     for (group in c("pelagic", "benthic")) {
-        for (vari in c("mu_pred", "mu_fish", "g")) {
+        for (vari in c("mu_values", "mu_pred", "mu_fish", "g")) {
             memory_output <- slot(out, paste0(group, "_", vari))
             if (vari == "mu_pred") {
                 if (group == "pelagic") {
@@ -221,6 +216,9 @@ test_that("output arrays hold exactly what the text result files hold", {
             }
             if (vari == "g") {
                 fn <- "growth"
+            }
+            if (vari == "mu_values") {
+                fn <- "mortality"
             }
             if (vari != "mu_pred") {
                 memory_output <- memory_output[,,, "1", ]
@@ -241,6 +239,7 @@ test_that("Test the NetCDF writing capability", {
     dir.create(wd)
     old <- setwd(wd)
     on.exit(setwd(old), add = TRUE)
+
     out <- run_out("arrays")
     f <- Write.NetCDF(
         out,
@@ -254,6 +253,8 @@ test_that("Test the NetCDF writing capability", {
     )
     nc <- ncdf4::nc_open(f)
     on.exit(ncdf4::nc_close(nc), add = TRUE)
+
+    # Test equal order and dimensions
     expect_setequal(
         names(nc$var),
         names(getSlots(class(out)))[
@@ -265,10 +266,14 @@ test_that("Test the NetCDF writing capability", {
         vapply(nc$var$pelagic_u$dim, `[[`, "", "name"),
         c("size", "lon", "lat", "pelagic_species", "time")
     )
+
+    # Test dimension values
     expect_equal(as.vector(nc$dim$lon$vals), 70 + out@x)
     expect_equal(as.vector(nc$dim$time$vals), out@time)
     expect_equal(as.vector(nc$dim$size$vals), out@m)
     get <- function(v) ncdf4::ncvar_get(nc, v, collapse_degen = FALSE)
+
+    # Test output array values
     expect_equal(get("pelagic_u"), out@pelagic_u, ignore_attr = TRUE)
     expect_equal(get("plankton_u"), out@plankton_u, ignore_attr = TRUE)
     expect_equal(get("benthic_g"), out@benthic_g, ignore_attr = TRUE)
