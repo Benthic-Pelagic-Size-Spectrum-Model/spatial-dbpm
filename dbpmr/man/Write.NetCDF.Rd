@@ -17,7 +17,7 @@ Write.NetCDF(
 )
 }
 \arguments{
-\item{output}{A \code{dbpmr_output} object from \code{\link[=SizeSpectrum]{SizeSpectrum()}}.}
+\item{output}{A \code{memory_outputs} object from \code{\link[=SizeSpectrum]{SizeSpectrum()}}.}
 
 \item{file}{Path of the NetCDF file to create (overwritten if it exists).}
 
@@ -28,25 +28,23 @@ coordinates in \code{output}.}
 
 \item{xunits, yunits}{Units of the two horizontal dimensions.}
 
-\item{compression}{Deflate level, \code{0} (none) to \code{9}.}
+\item{compression}{Integer. Compression level (1 - 9) or NA (none).}
 }
 \value{
 Invisibly, \code{file}.
 }
 \description{
-Saves the output returned by \code{\link[=SizeSpectrum]{SizeSpectrum()}} with \code{output = "arrays"} (or
-\code{"both"}) as a compressed NetCDF-4 file with one variable per group.
+Saves the output returned by \code{\link[=SizeSpectrum]{SizeSpectrum()}} with \code{memory.return = TRUE}
+as a compressed NetCDF-4 file with one variable per group.
 }
 \details{
 The file has the dimensions \code{x}, \code{y}, \code{size} (natural-log body mass in grams)
-and \code{time} (model years). Every variable in the output object is written with
-dimensions \verb{[x, y, size, time]} and named \verb{<group>_<variable>}, where the
-group is the plankton or species file name: \verb{<group>_abundance} (abundance
-density per unit natural-log body mass), \verb{<group>_growth},
-\verb{<group>_mortality}, \verb{<group>_fishing}, \verb{<group>_catch} and, for predation mortality,
-\verb{<prey>_predation_by_<predator>} for a pelagic prey species and
-\verb{<group>_predation} for a benthic one. Detritus biomass, when present, is
-written as \code{detritus} with dimensions \verb{[x, y, time]}.
+and \code{time} (model years), as well as the number of pelagic / benthic species.
+
+\strong{Note} To follow formatting of raster files, the output dimensions in
+the NetCDF output file have been permuted from the order \verb{[size, x, y, ..., time]}
+to \verb{[x, y, size, ..., time]} to place \code{x} and \code{y} first. For information on
+the original order and dimensions of the outputs see \code{?dbpmr::memory_outputs}.
 
 By default \code{x} and \code{y} are the model grid coordinates. Supply \code{x} and \code{y}
 (and \code{xname}, \code{yname}, \code{xunits}, \code{yunits}) to label the cells differently,

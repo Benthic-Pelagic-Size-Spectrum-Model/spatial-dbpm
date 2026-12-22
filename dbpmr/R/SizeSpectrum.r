@@ -751,7 +751,7 @@
             array(exp(results$m), dim = dim(results$benthic_mu_fish))
         results$benthic_catch <- benthic_catch
 
-        memory_outputs <- new("memory.outputs")
+        memory_outputs <- new("memory_outputs")
         for (name in names(results)) {
             slot(memory_outputs, name) <- results[[name]]
         }
