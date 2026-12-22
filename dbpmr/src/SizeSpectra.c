@@ -3469,7 +3469,7 @@ void print_pelagic_summary(GRID *grid, PELAGIC *pelagic, int time)
     {
         for (y_idx = 0; y_idx < n_y; y_idx += (int)rint(grid->youtstep / grid->ystep))
         {
-            fprintf(pelagic->fptr_summ, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
+            fprintf(pelagic->fptr_summ, "%.10f,%f,%f", (grid->t_values[time]), grid->x_values[x_idx],
                     grid->y_values[y_idx]);
 
             /*Pelagic Biomass Totals*/
@@ -3516,7 +3516,7 @@ void print_benthic_summary(GRID *grid, BENTHIC *benthic, int time)
     {
         for (y_idx = 0; y_idx < n_y; y_idx += (int)rint(grid->youtstep / grid->ystep))
         {
-            fprintf(benthic->fptr_summ, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
+            fprintf(benthic->fptr_summ, "%.10f,%f,%f", (grid->t_values[time]), grid->x_values[x_idx],
                     grid->y_values[y_idx]);
 
             /*Benthic Biomass Totals*/
@@ -3558,7 +3558,7 @@ void print_detritus_summary(GRID *grid, DETRITUS *detritus, int time)
     {
         for (y_idx = 0; y_idx < n_y; y_idx += (int)rint(grid->youtstep / grid->ystep))
         {
-            fprintf(detritus->fptr_summ, "%.10f,%f,%f,", (grid->t_values[time]), grid->x_values[x_idx],
+            fprintf(detritus->fptr_summ, "%.10f,%f,%f", (grid->t_values[time]), grid->x_values[x_idx],
                     grid->y_values[y_idx]);
 
             /*Detritus Biomass Totals*/
