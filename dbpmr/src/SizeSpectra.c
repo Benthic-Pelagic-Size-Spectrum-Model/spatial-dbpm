@@ -746,17 +746,19 @@ void setup_run(RUN *run, int *run_params, char *filename, int *output_params)
     run->return_memory = output_params[1];
 
     /*Create summary output filenames*/
-    snprintf(run->fname_summ, sizeof(run->fname_summ), "%s/%s.txt", run->filename, "parameters");
+    if (run->write_files) {
+        snprintf(run->fname_summ, sizeof(run->fname_summ), "%s/%s.txt", run->filename, "parameters");
 
-    /*Open output files*/
-    run->fptr_summ = safe_fopen(run->fname_summ, "w", __LINE__, __FILE__);
+        /*Open output files*/
+        run->fptr_summ = safe_fopen(run->fname_summ, "w", __LINE__, __FILE__);
 
-    fprintf(run->fptr_summ, "filetype:      %s\n", "parameters");
-    fprintf(run->fptr_summ, "speciestype:   %s\n", "NA");
-    fprintf(run->fptr_summ, "\n");
+        fprintf(run->fptr_summ, "filetype:      %s\n", "parameters");
+        fprintf(run->fptr_summ, "speciestype:   %s\n", "NA");
+        fprintf(run->fptr_summ, "\n");
 
-    /*Close ouput files*/
-    fclose(run->fptr_summ);
+        /*Close ouput files*/
+        fclose(run->fptr_summ);
+    }
 }
 
 void setup_grid(GRID *grid, double *grid_input)
@@ -2505,27 +2507,27 @@ void calculate_results(RUN *run, GRID *grid, COMMUNITY *community, OUTPUT *out, 
                 print_detritus_summary(grid, community->detritus, 0);
             }
         }
-    }
 
-    /*Parameter File*/
-    run->fptr_summ = safe_fopen(run->fname_summ, "a", __LINE__, __FILE__);
+        /*Parameter File*/
+        run->fptr_summ = safe_fopen(run->fname_summ, "a", __LINE__, __FILE__);
 
-    print_run(run, run->fptr_summ);
-    print_grid(grid, run->fptr_summ);
-    print_plankton(community->plankton, run->fptr_summ);
-    for (pel_species_idx = 0; pel_species_idx < n_pel_species; pel_species_idx++)
-    {
-        print_pelagic(&(community->pelagic[pel_species_idx]), run->fptr_summ);
-    }
-    if (run->no_benthic != 0)
-    {
-        for (ben_species_idx = 0; ben_species_idx < n_ben_species; ben_species_idx++)
+        print_run(run, run->fptr_summ);
+        print_grid(grid, run->fptr_summ);
+        print_plankton(community->plankton, run->fptr_summ);
+        for (pel_species_idx = 0; pel_species_idx < n_pel_species; pel_species_idx++)
         {
-            print_benthic(&(community->benthic[ben_species_idx]), run->fptr_summ);
+            print_pelagic(&(community->pelagic[pel_species_idx]), run->fptr_summ);
         }
-        print_detritus(community->detritus, run->fptr_summ);
+        if (run->no_benthic != 0)
+        {
+            for (ben_species_idx = 0; ben_species_idx < n_ben_species; ben_species_idx++)
+            {
+                print_benthic(&(community->benthic[ben_species_idx]), run->fptr_summ);
+            }
+            print_detritus(community->detritus, run->fptr_summ);
+        }
+        fclose(run->fptr_summ);
     }
-    fclose(run->fptr_summ);
 
     /*Time Stepping Loop*/
     for (ts_idx = 1; ts_idx < n_t; ts_idx++)
