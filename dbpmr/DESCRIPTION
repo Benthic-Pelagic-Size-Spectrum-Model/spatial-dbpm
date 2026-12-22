@@ -6,8 +6,9 @@ Date: 2026-10-14
 Authors@R: c(
     person("Julia", "Blanchard", email = "julia.blanchard@utas.edu.au",
            role = c("aut", "cre")),
-    person("Matthew", "Castle", role = "aut"),
-    person("Benjamin", "Grier", role = "ctb"))
+    person("Benjamin", "Grier", email = "uqbgrier@uq.edu.au",
+           role = c("aut", "ctb")),
+    person("Matthew", "Castle", role = "aut"))
 Description: R implementation of the Dynamic Benthic Pelagic Model (DBPM)
     with spatial size-spectrum capabilities for marine ecosystems. Provides
     helpers to configure a model run, an interface to the underlying C
@@ -22,13 +23,17 @@ Depends:
     methods
 Imports:
     utils,
-    graphics
+    graphics,
+    ncdf4,
+    rlang
 Suggests:
     testthat (>= 3.0.0),
     knitr,
     rmarkdown,
-    jsonlite
+    jsonlite,
+    terra
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE, load = "source")
+Config/roxygen2/version: 8.1.1
 RoxygenNote: 7.3.3
