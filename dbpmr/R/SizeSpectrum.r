@@ -643,7 +643,7 @@
         #-------------#
 
         results <- .Call(
-            dbpmr:::C_SizeSpectrum,
+            C_SizeSpectrum,
             as.integer(run.params),
             as.double(grid.params),
             as.double(pla.params),

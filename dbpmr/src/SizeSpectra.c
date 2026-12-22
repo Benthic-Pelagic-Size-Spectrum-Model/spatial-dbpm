@@ -960,7 +960,7 @@ void setup_plankton(RUN *run, GRID *grid, PLANKTON *plankton, double *pla_params
         {
             for (y_idx = 0; y_idx < n_y; y_idx++)
             {
-                fgets(input, MAX_LEN, plankton->fptr_ts);
+                if (fgets(input, MAX_LEN, plankton->fptr_ts) == NULL) {/* unexpected end of file: leave buffer as it is */}
                 input[strlen(input) - 1] =
                     '\0'; // replacing the newline \n char of the line of text with a null \0 char
 
@@ -1303,7 +1303,7 @@ void setup_pelagic(RUN *run, GRID *grid, PELAGIC *pelagic, double *pel_params, c
         {
             for (y_idx = 0; y_idx < n_y; y_idx++)
             {
-                fgets(input, MAX_LEN, pelagic->fptr_ts);
+                if (fgets(input, MAX_LEN, pelagic->fptr_ts) == NULL) {/* unexpected end of file: leave buffer as it is */}
                 input[strlen(input) - 1] =
                     '\0'; // replacing the newline \n char of the line of text with a null \0 char
 
@@ -1609,7 +1609,7 @@ void setup_benthic(RUN *run, GRID *grid, BENTHIC *benthic, double *ben_params, c
         {
             for (y_idx = 0; y_idx < n_y; y_idx++)
             {
-                fgets(input, MAX_LEN, benthic->fptr_ts);
+                if (fgets(input, MAX_LEN, benthic->fptr_ts) == NULL) {/* unexpected end of file: leave buffer as it is */}
                 input[strlen(input) - 1] =
                     '\0'; // replacing the newline \n char of the line of text with a null \0 char
 
@@ -1760,7 +1760,7 @@ void setup_detritus(RUN *run, GRID *grid, DETRITUS *detritus, double *det_params
         {
             for (y_idx = 0; y_idx < n_y; y_idx++)
             {
-                fgets(input, MAX_LEN, detritus->fptr_ts);
+                if (fgets(input, MAX_LEN, detritus->fptr_ts) == NULL) {/* unexpected end of file: leave buffer as it is */}
                 input[strlen(input) - 1] =
                     '\0'; // replacing the newline \n char of the line of text with a null \0 char
 
@@ -3760,7 +3760,7 @@ void mass_solver(RUN *run, GRID *grid, COMMUNITY *community, MATRIX *pelmatrix, 
         {
             for (y_idx = 0; y_idx < n_y; y_idx++)
             {
-                fgets(input, MAX_LEN, community->plankton->fptr_ts);
+                if (fgets(input, MAX_LEN, community->plankton->fptr_ts) == NULL) {/* unexpected end of file: leave buffer as it is */}
                 input[strlen(input) - 1] =
                     '\0'; // replacing the newline \n char of the line of text with a null \0 char
 
@@ -3831,7 +3831,7 @@ void mass_solver(RUN *run, GRID *grid, COMMUNITY *community, MATRIX *pelmatrix, 
             {
                 for (y_idx = 0; y_idx < n_y; y_idx++)
                 {
-                    fgets(input, MAX_LEN, community->pelagic[pel_species_idx].fptr_ts);
+                    if (fgets(input, MAX_LEN, community->pelagic[pel_species_idx].fptr_ts) == NULL) {/* unexpected end of file: leave buffer as it is */}
                     input[strlen(input) - 1] =
                         '\0'; // replacing the newline \n char of the line of text with a null \0 char
 
@@ -3906,7 +3906,7 @@ void mass_solver(RUN *run, GRID *grid, COMMUNITY *community, MATRIX *pelmatrix, 
                 {
                     for (y_idx = 0; y_idx < n_y; y_idx++)
                     {
-                        fgets(input, MAX_LEN, community->benthic[ben_species_idx].fptr_ts);
+                        if (fgets(input, MAX_LEN, community->benthic[ben_species_idx].fptr_ts) == NULL) {/* unexpected end of file: leave buffer as it is */}
                         input[strlen(input) - 1] =
                             '\0'; // replacing the newline \n char of the line of text with a null \0 char
 
@@ -4009,7 +4009,7 @@ void mass_solver(RUN *run, GRID *grid, COMMUNITY *community, MATRIX *pelmatrix, 
             {
                 for (y_idx = 0; y_idx < n_y; y_idx++)
                 {
-                    fgets(input, MAX_LEN, community->detritus->fptr_ts);
+                    if (fgets(input, MAX_LEN, community->detritus->fptr_ts) == NULL) {/* unexpected end of file: leave buffer as it is */}
                     input[strlen(input) - 1] =
                         '\0'; // replacing the newline \n char of the line of text with a null \0 char
 
@@ -5052,7 +5052,7 @@ void calculate_fishing(RUN *run, GRID *grid, COMMUNITY *community)
             {
                 for (y_idx = 0; y_idx < n_y; y_idx++)
                 {
-                    fgets(input, MAX_LEN, community->pelagic[pel_species_idx].fptr_fish_ts);
+                    if (fgets(input, MAX_LEN, community->pelagic[pel_species_idx].fptr_fish_ts) == NULL) {/* unexpected end of file: leave buffer as it is */}
                     input[strlen(input) - 1] =
                         '\0'; // replacing the newline \n char of the line of text with a null \0 char
 
@@ -5088,7 +5088,7 @@ void calculate_fishing(RUN *run, GRID *grid, COMMUNITY *community)
                 {
                     for (y_idx = 0; y_idx < n_y; y_idx++)
                     {
-                        fgets(input, MAX_LEN, community->benthic[ben_species_idx].fptr_fish_ts);
+                        if (fgets(input, MAX_LEN, community->benthic[ben_species_idx].fptr_fish_ts) == NULL) {/* unexpected end of file: leave buffer as it is */}
                         input[strlen(input) - 1] =
                             '\0'; // replacing the newline \n char of the line of text with a null \0 char
 
@@ -5191,7 +5191,7 @@ void calculate_reproduction(RUN *run, GRID *grid, COMMUNITY *community)
             {
                 for (y_idx = 0; y_idx < n_y; y_idx++)
                 {
-                    fgets(input, MAX_LEN, community->pelagic[pel_species_idx].fptr_rep_ts);
+                    if (fgets(input, MAX_LEN, community->pelagic[pel_species_idx].fptr_rep_ts) == NULL) {/* unexpected end of file: leave buffer as it is */}
                     input[strlen(input) - 1] =
                         '\0'; // replacing the newline \n char of the line of text with a null \0 char
 
@@ -5296,7 +5296,7 @@ void calculate_reproduction(RUN *run, GRID *grid, COMMUNITY *community)
                 {
                     for (y_idx = 0; y_idx < n_y; y_idx++)
                     {
-                        fgets(input, MAX_LEN, community->benthic[ben_species_idx].fptr_rep_ts);
+                        if (fgets(input, MAX_LEN, community->benthic[ben_species_idx].fptr_rep_ts) == NULL) {/* unexpected end of file: leave buffer as it is */}
                         input[strlen(input) - 1] =
                             '\0'; // replacing the newline \n char of the line of text with a null \0 char
 
