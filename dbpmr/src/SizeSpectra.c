@@ -1803,6 +1803,13 @@ void setup_matrix(int dim, MATRIX *matrix)
     matrix->u = (double *)safe_malloc(dim * sizeof(double), __LINE__, __FILE__);
 }
 
+static void fill_na(SEXP x) // Helper function to fill R outputs with NA values (this covers land cells)
+{
+    double *p = REAL(x);
+    R_xlen_t n = XLENGTH(x);
+    for (R_xlen_t i = 0; i < n; i++) {p[i] = NA_REAL;}
+}
+
 //--------------------------------//
 // Functions for handling outputs //
 //--------------------------------//
@@ -2056,6 +2063,8 @@ void setup_output(RUN *run, GRID *grid, OUTPUT *out, SEXP result)
     for (i = 0; i < 20; i++)
         SET_STRING_ELT(nms, i, mkChar(n[i]));
     setAttrib(result, R_NamesSymbol, nms);
+
+    for (i = 6; i < 20; i++) {fill_na(VECTOR_ELT(result, i));}
 
     UNPROTECT(26);
 }
