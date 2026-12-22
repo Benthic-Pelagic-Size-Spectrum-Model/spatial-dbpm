@@ -329,23 +329,6 @@
         #----------------------#
 
         # Check sufficient parameters have been inputed
-        if (sum(is.infinite(grid.params)) != 0) {
-            stop("Not enough Grid Values Inputed")
-        }
-        if (sum(is.infinite(pla.params)) != 0) {
-            stop("Not enough Plankton Parameter Values Inputed")
-        }
-        if (sum(is.infinite(pel.params)) != 0) {
-            stop("Not enough Pelagic Parameter Values Inputed")
-        }
-        if (run.in@no_benthic != 0) {
-            if (sum(is.infinite(ben.params)) != 0) {
-                stop("Not enough Benthic Parameter Values Inputed")
-            }
-            if (sum(is.infinite(det.params)) != 0) {
-                stop("Not enough Detritus Parameter Values Inputed")
-            }
-        }
 
         if ((length(pelagic.in)) != run.in@no_pelagic) {
             stop("Incorrect number of Pelagic species Inputed")
