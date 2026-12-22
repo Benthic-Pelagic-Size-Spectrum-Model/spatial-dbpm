@@ -29,54 +29,63 @@ group.
 \item{\code{pelagic_species}}{Species indices for each group.}
 
 \item{\code{benthic_species}}{Species indices for each group.}
-}}
 
-\section{Output arrays}{
-
-\describe{
 \item{\code{plankton_u}}{Plankton abundance density per unit natural-log body
 mass. Units: not specified. Dimensions: \verb{[size, x, y, time]}.}
+
 \item{\code{pelagic_u}}{Pelagic abundance density per unit natural-log body
 mass. Units: not specified.
 Dimensions: \verb{[size, x, y, pelagic_species, time]}.}
+
 \item{\code{pelagic_mu_values}}{Pelagic total mortality rate. Units: yr-1.
 Dimensions: \verb{[size, x, y, pelagic_species, time]}.}
-\item{\code{pelagic_mu_pred}}{
-Pelagic predation mortality rate (Note that \code{prey} and \code{predator} dimensions
+
+\item{\code{pelagic_mu_pred}}{Pelagic predation mortality rate (Note that \code{prey} and \code{predator} dimensions
 reflect species in the pelagic group).
 Units: yr-1.
 Dimensions: \verb{[size, x, y, prey, predator, time]}.}
+
 \item{\code{pelagic_mu_fish}}{Pelagic fishing mortality rate. Units: yr-1.
 Dimensions: \verb{[size, x, y, pelagic_species, time]}.}
+
 \item{\code{pelagic_g}}{Pelagic growth rate (rate of change of natural-log body
 mass). Units: yr-1.
 Dimensions: \verb{[size, x, y, pelagic_species, time]}.}
+
 \item{\code{benthic_u}}{Benthic abundance density per unit natural-log body
 mass. Units: not specified.
 Dimensions: \verb{[size, x, y, benthic_species, time]}.}
+
 \item{\code{benthic_mu_values}}{Benthic total mortality rate. Units: yr-1.
 Dimensions: \verb{[size, x, y, benthic_species, time]}.}
+
 \item{\code{benthic_mu_pred}}{Benthic predation mortality rate. Units: yr-1.
 Dimensions: \verb{[size, x, y, benthic_species, time]}.}
+
 \item{\code{benthic_mu_fish}}{Benthic fishing mortality rate. Units: yr-1.
 Dimensions: \verb{[size, x, y, benthic_species, time]}.}
+
 \item{\code{benthic_g}}{Benthic growth rate (rate of change of natural-log body
 mass). Units: yr-1.
 Dimensions: \verb{[size, x, y, benthic_species, time]}.}
+
 \item{\code{detritus_w}}{Detritus biomass. Units: not specified.
 Dimensions: \verb{[x, y, time]}.}
+
 \item{\code{detritus_g}}{Detritus increase rate. Units: yr-1.
 Dimensions: \verb{[x, y, time]}.}
+
 \item{\code{detritus_mu}}{Detritus decrease rate. Units: yr-1.
 Dimensions: \verb{[x, y, time]}.}
+
 \item{\code{pelagic_catch}}{Pelagic catch rate density per year (fishing
 mortality x abundance x body mass) per unit natural-log body mass.
 Units: not specified.
 Dimensions: \verb{[size, x, y, pelagic_species, time]}.}
+
 \item{\code{benthic_catch}}{Benthic catch rate density per year (fishing
 mortality x abundance x body mass) per unit natural-log body mass.
 Units: not specified.
 Dimensions: \verb{[size, x, y, benthic_species, time]}.}
-}
-}
+}}
 

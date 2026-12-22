@@ -441,53 +441,48 @@ setClass(
 #' @slot y Spatial grid coordinates.
 #' @slot pelagic_species Species indices for each group.
 #' @slot benthic_species Species indices for each group.
-#'
-#' @section Output arrays:
-#' \describe{
-#'   \item{`plankton_u`}{Plankton abundance density per unit natural-log body
-#'     mass. Units: not specified. Dimensions: `[size, x, y, time]`.}
-#'   \item{`pelagic_u`}{Pelagic abundance density per unit natural-log body
+#' @slot plankton_u Plankton abundance density per unit natural-log body
+#'     mass. Units: not specified. Dimensions: `[size, x, y, time]`.
+#' @slot pelagic_u Pelagic abundance density per unit natural-log body
 #'     mass. Units: not specified.
-#'     Dimensions: `[size, x, y, pelagic_species, time]`.}
-#'   \item{`pelagic_mu_values`}{Pelagic total mortality rate. Units: yr-1.
-#'     Dimensions: `[size, x, y, pelagic_species, time]`.}
-#'   \item{`pelagic_mu_pred`}{
-#'     Pelagic predation mortality rate (Note that `prey` and `predator` dimensions
+#'     Dimensions: `[size, x, y, pelagic_species, time]`.
+#' @slot pelagic_mu_values Pelagic total mortality rate. Units: yr-1.
+#'     Dimensions: `[size, x, y, pelagic_species, time]`.
+#' @slot pelagic_mu_pred Pelagic predation mortality rate (Note that `prey` and `predator` dimensions
 #'     reflect species in the pelagic group).
 #'     Units: yr-1.
-#'     Dimensions: `[size, x, y, prey, predator, time]`.}
-#'   \item{`pelagic_mu_fish`}{Pelagic fishing mortality rate. Units: yr-1.
-#'     Dimensions: `[size, x, y, pelagic_species, time]`.}
-#'   \item{`pelagic_g`}{Pelagic growth rate (rate of change of natural-log body
+#'     Dimensions: `[size, x, y, prey, predator, time]`.
+#' @slot pelagic_mu_fish Pelagic fishing mortality rate. Units: yr-1.
+#'     Dimensions: `[size, x, y, pelagic_species, time]`.
+#' @slot pelagic_g Pelagic growth rate (rate of change of natural-log body
 #'     mass). Units: yr-1.
-#'     Dimensions: `[size, x, y, pelagic_species, time]`.}
-#'   \item{`benthic_u`}{Benthic abundance density per unit natural-log body
+#'     Dimensions: `[size, x, y, pelagic_species, time]`.
+#' @slot benthic_u Benthic abundance density per unit natural-log body
 #'     mass. Units: not specified.
-#'     Dimensions: `[size, x, y, benthic_species, time]`.}
-#'   \item{`benthic_mu_values`}{Benthic total mortality rate. Units: yr-1.
-#'     Dimensions: `[size, x, y, benthic_species, time]`.}
-#'   \item{`benthic_mu_pred`}{Benthic predation mortality rate. Units: yr-1.
-#'     Dimensions: `[size, x, y, benthic_species, time]`.}
-#'   \item{`benthic_mu_fish`}{Benthic fishing mortality rate. Units: yr-1.
-#'     Dimensions: `[size, x, y, benthic_species, time]`.}
-#'   \item{`benthic_g`}{Benthic growth rate (rate of change of natural-log body
+#'     Dimensions: `[size, x, y, benthic_species, time]`.
+#' @slot benthic_mu_values Benthic total mortality rate. Units: yr-1.
+#'     Dimensions: `[size, x, y, benthic_species, time]`.
+#' @slot benthic_mu_pred Benthic predation mortality rate. Units: yr-1.
+#'     Dimensions: `[size, x, y, benthic_species, time]`.
+#' @slot benthic_mu_fish Benthic fishing mortality rate. Units: yr-1.
+#'     Dimensions: `[size, x, y, benthic_species, time]`.
+#' @slot benthic_g Benthic growth rate (rate of change of natural-log body
 #'     mass). Units: yr-1.
-#'     Dimensions: `[size, x, y, benthic_species, time]`.}
-#'   \item{`detritus_w`}{Detritus biomass. Units: not specified.
-#'     Dimensions: `[x, y, time]`.}
-#'   \item{`detritus_g`}{Detritus increase rate. Units: yr-1.
-#'     Dimensions: `[x, y, time]`.}
-#'   \item{`detritus_mu`}{Detritus decrease rate. Units: yr-1.
-#'     Dimensions: `[x, y, time]`.}
-#'   \item{`pelagic_catch`}{Pelagic catch rate density per year (fishing
+#'     Dimensions: `[size, x, y, benthic_species, time]`.
+#' @slot detritus_w Detritus biomass. Units: not specified.
+#'     Dimensions: `[x, y, time]`.
+#' @slot detritus_g Detritus increase rate. Units: yr-1.
+#'     Dimensions: `[x, y, time]`.
+#' @slot detritus_mu Detritus decrease rate. Units: yr-1.
+#'     Dimensions: `[x, y, time]`.
+#' @slot pelagic_catch Pelagic catch rate density per year (fishing
 #'     mortality x abundance x body mass) per unit natural-log body mass.
 #'     Units: not specified.
-#'     Dimensions: `[size, x, y, pelagic_species, time]`.}
-#'   \item{`benthic_catch`}{Benthic catch rate density per year (fishing
+#'     Dimensions: `[size, x, y, pelagic_species, time]`.
+#' @slot benthic_catch Benthic catch rate density per year (fishing
 #'     mortality x abundance x body mass) per unit natural-log body mass.
 #'     Units: not specified.
-#'     Dimensions: `[size, x, y, benthic_species, time]`.}
-#' }
+#'     Dimensions: `[size, x, y, benthic_species, time]`.
 #'
 #' @aliases memory_outputs
 #' @export
